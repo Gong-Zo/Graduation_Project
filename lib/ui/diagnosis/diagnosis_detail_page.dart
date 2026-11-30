@@ -1,4 +1,4 @@
-/// 자가점검 결과 상세 UI. 저장은 아직 없다.
+/// 자가점검 결과 상세. 영역·문항 점수를 보여 준다.
 import 'package:flutter/material.dart';
 
 import '../../diagnosis/guide/readiness_guide.dart';
@@ -57,11 +57,6 @@ class DiagnosisDetailPage extends StatelessWidget {
               description: action.text,
               icon: Icons.check_circle_outline,
             ),
-          FeatureInfoCard(
-            title: '참고',
-            description: '${guide!.housingNote}\n${guide!.boundary}',
-            icon: Icons.info_outline,
-          ),
         ],
         for (final warning in result.warnings)
           FeatureInfoCard(

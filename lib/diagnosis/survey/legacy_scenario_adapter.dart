@@ -1,6 +1,7 @@
+/// 시나리오 선택(A/B/C)을 기존 60문항 SurveyResponse로 바꿔 점수를 낸다. 진단 화면은 이 파일을 쓰지 않는다.
 import 'survey_response.dart';
 
-/// Keeps the existing result flow until scenario-specific scoring is defined.
+/// 시나리오 채점이 따로 정해지기 전까지 기존 결과 화면을 유지한다.
 SurveyResponse legacyResponseFromScenarios(Map<String, int> answers) {
   int answer(String id) {
     final value = answers[id];
@@ -30,10 +31,11 @@ SurveyResponse legacyResponseFromScenarios(Map<String, int> answers) {
       ]),
       leaveHour: 8,
       leaveMinute: 0,
+      // 선택마다 부재 시간이 갈리게 해서 견종 활동량이 같아지지 않게 한다.
       returnHour: switch (life05) {
-        0 => 16,
-        1 => 18,
-        _ => 20,
+        0 => 14,
+        1 => 16,
+        _ => 19,
       },
       returnMinute: 0,
       outingDays: choice('life_03', const [

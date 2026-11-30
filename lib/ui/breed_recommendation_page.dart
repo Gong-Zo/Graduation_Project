@@ -1,7 +1,9 @@
+/// 점검 결과에서 연 견종 추천 화면. 입양 허가·거부를 말하지 않는다.
 import 'package:flutter/material.dart';
 
 import '../data/dogs_api_client.dart';
 import '../diagnosis/care_profile.dart';
+import '../diagnosis/survey/survey_scorer.dart';
 import 'linked_data_panel.dart';
 import 'shared/home_action_button.dart';
 
@@ -9,10 +11,12 @@ class BreedRecommendationPage extends StatelessWidget {
   const BreedRecommendationPage({
     super.key,
     required this.profile,
+    this.score,
     this.dogsApi,
   });
 
   final CareProfile profile;
+  final SurveyScore? score;
   final DogsApiClient? dogsApi;
 
   @override
@@ -35,9 +39,10 @@ class BreedRecommendationPage extends StatelessWidget {
             children: [
               LinkedDataPanel(
                 key: ValueKey(
-                  '${profile.absenceHours}-${profile.careMinutes}-${profile.outingDaysPerWeek}-${profile.monthlyBudgetKrw}-${profile.noiseSensitive}',
+                  '${score?.lifeScore}-${score?.economyScore}-${profile.absenceHours}-${profile.careMinutes}',
                 ),
                 profile: profile,
+                score: score,
                 dogsApi: dogsApi,
               ),
             ],

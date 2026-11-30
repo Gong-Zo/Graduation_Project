@@ -1,3 +1,4 @@
+/// 60문항 자가점검 결과. 영역 점수를 보여 주고, 같은 점수로 견종을 추천한다.
 import 'package:flutter/material.dart';
 
 import '../data/dogs_api_client.dart';
@@ -34,7 +35,7 @@ class SurveyResultPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F8FC),
       appBar: AppBar(
-        title: const Text('준비도 결과'),
+        title: const Text('점검 결과'),
         backgroundColor: const Color(0xFFF3F8FC),
         actions: const [HomeActionButton()],
       ),
@@ -56,21 +57,9 @@ class SurveyResultPage extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                '지금의 준비 상태를 돌아보고, 조금 더 살펴보면 좋을 점을 안내합니다.',
+                '영역 점수를 보고, 같은 결과로 국내 동반견을 추천합니다.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: const Color(0xFF5F7787),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF5FB),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Text(
-                  '시나리오 답변은 현재 기존 평가 기준에 임시 반영됩니다. 시나리오에 맞춘 평가 기준은 추후 조정될 예정입니다.',
-                  style: TextStyle(height: 1.4, color: Color(0xFF49697D)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -137,34 +126,27 @@ class _ResultCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.78, end: 1),
-                duration: const Duration(milliseconds: 720),
-                curve: Curves.easeOutBack,
-                builder: (context, scale, child) =>
-                    Transform.scale(scale: scale, child: child),
-                child: Container(
-                  width: 132,
-                  height: 132,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFEAF5FB),
-                    border: Border.all(color: primary, width: 5),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        '${score.totalScore}',
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFF263B4D),
-                            ),
-                      ),
-                      const Text('종합 점수'),
-                    ],
-                  ),
+              child: Container(
+                width: 132,
+                height: 132,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFEAF5FB),
+                  border: Border.all(color: primary, width: 5),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${score.totalScore}',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF263B4D),
+                          ),
+                    ),
+                    const Text('종합 점수'),
+                  ],
                 ),
               ),
             ),
@@ -236,21 +218,21 @@ class _ResultCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            OutlinedButton.icon(
+            FilledButton.icon(
               onPressed: () => Navigator.of(context).push(
                 appPageRoute<void>(
                   builder: (_) => BreedRecommendationPage(
                     profile: profile,
+                    score: score,
                     dogsApi: dogsApi,
                   ),
                 ),
               ),
               icon: const Icon(Icons.pets),
               label: const Text('생활에 맞는 견종 찾아보기'),
-              style: OutlinedButton.styleFrom(
+              style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                foregroundColor: primary,
-                side: BorderSide(color: primary),
+                backgroundColor: const Color(0xFF438FB8),
               ),
             ),
           ],
@@ -363,7 +345,7 @@ class _HistoryStatus extends StatelessWidget {
     if (guest || future == null) {
       return const _StatusCard(
         icon: Icons.bookmark_border,
-        message: '비회원 결과는 진단 기록에 저장되지 않습니다.',
+        message: '비회원 결과는 기록에 저장되지 않습니다.',
       );
     }
     return FutureBuilder<bool>(

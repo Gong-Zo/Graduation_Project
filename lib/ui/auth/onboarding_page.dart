@@ -11,17 +11,20 @@ class OnboardingPage extends StatefulWidget {
 }
 
 class _OnboardingPageState extends State<OnboardingPage> {
+  // 슬현 온보딩 색. 진단은 점수 없는 장면, 점검은 60문항 점수와 견종 추천.
   static const _slides = [
     _OnboardingSlide(
-      title: '반려견과의\n행복한 시작을 준비해요',
-      description: '나의 생활환경과 양육 준비도를 점검하고,\n함께할 준비를 차근차근 해보세요.',
-      icon: Icons.pets_rounded,
+      title: '하루 장면으로\n함께할 생활을 그려 봐요',
+      description:
+          '자가진단은 평일 저녁처럼 하루를 이야기로 보여 줍니다.\n고른 뒤에는 생각해 볼 점만 안내하고, 점수는 내지 않습니다.',
+      icon: Icons.theater_comedy_outlined,
       background: Color(0xFFE3F2F9),
       accent: Color(0xFF6A9BB8),
     ),
     _OnboardingSlide(
-      title: '나의 양육 준비도를\n체크해요',
-      description: '생활, 경제, 주거, 책임 등\n여러 영역으로 현재 준비 상태를 확인할 수 있어요.',
+      title: '견종 추천이 필요할 때는\n자가점검을 해요',
+      description:
+          '60문항으로 생활·경제·돌봄 점수를 확인하고, 그 점수로 국내 동반견을 추천합니다.\n입양을 허가하거나 거부하지 않습니다.',
       icon: Icons.checklist_rounded,
       background: Color(0xFFEAF5FB),
       accent: Color(0xFF73A6C3),

@@ -1,3 +1,4 @@
+/// 자가점검 안내. 예전 60문항으로 점수를 보고, 그 점수로 견종을 추천한다.
 import 'package:flutter/material.dart';
 
 import '../shared/app_page_route.dart';
@@ -17,12 +18,21 @@ class SurveyIntroPage extends StatelessWidget {
         const FeatureInfoCard(
           title: '현재의 생활을 기준으로 답해 주세요',
           description:
-              '생활·경제·돌봄 준비를 차례로 살펴보고 현재의 준비 상태를 확인해요. 정답은 없으며, 답변을 통해 미리 준비할 부분을 찾을 수 있습니다.',
+              '생활·경제·돌봄 60문항을 차례로 살펴봅니다. 정답은 없으며, 답은 견종을 고르는 데만 쓰입니다.',
         ),
         const FeatureInfoCard(
-          title: '세 영역을 함께 점검해요',
-          description: '생활 리듬, 경제적 준비, 장기 돌봄 계획을 확인합니다.',
-          icon: Icons.view_list_outlined,
+          title: '점수를 보고 견종을 추천받아요',
+          description:
+              '생활·경제·돌봄 영역 점수를 보여 주고, 같은 점수로 국내에서 흔히 키우는 견종을 추천합니다. '
+              '입양 허가·거부가 아닙니다.',
+          icon: Icons.insights_outlined,
+        ),
+        const FeatureInfoCard(
+          title: '자가진단과 다릅니다',
+          description:
+              '자가진단은 한 장면을 그려 보는 연습이고, 점수도 견종 추천도 하지 않습니다. '
+              '점검은 예전 60문항 그대로입니다.',
+          icon: Icons.theater_comedy_outlined,
         ),
         const SizedBox(height: 12),
         FilledButton.icon(

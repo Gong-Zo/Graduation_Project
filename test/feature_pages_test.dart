@@ -8,6 +8,8 @@ import 'package:flutter_application_1/ui/adoption/shelter_detail_page.dart';
 import 'package:flutter_application_1/data/abandonment_api_client.dart';
 import 'package:flutter_application_1/ui/adoption/shelter_list_page.dart';
 import 'package:flutter_application_1/ui/diagnosis/diagnosis_detail_page.dart';
+import 'package:flutter_application_1/ui/diagnosis/diagnosis_intro_page.dart';
+import 'package:flutter_application_1/ui/diagnosis/scenario_diagnosis_page.dart';
 import 'package:flutter_application_1/ui/diagnosis/survey_intro_page.dart';
 import 'package:flutter_application_1/ui/mypage/diagnosis_history_page.dart';
 import 'package:flutter_application_1/ui/mypage/favorites_page.dart';
@@ -31,8 +33,10 @@ void main() {
     LocalMemberLibraryStore.useDisk = true;
   });
 
-  testWidgets('신규 페이지 17개가 기본 상태에서 렌더링된다', (tester) async {
+  testWidgets('신규 페이지가 기본 상태에서 렌더링된다', (tester) async {
     final pages = <Widget>[
+      const DiagnosisIntroPage(),
+      const ScenarioDiagnosisPage(),
       const SurveyIntroPage(),
       const DiagnosisDetailPage(),
       const PreparationPage(),

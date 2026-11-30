@@ -1,3 +1,4 @@
+/// 앱바에서 홈으로 돌아가는 버튼. 점검 중이면 저장 없이 나갈지 묻는다.
 import 'package:flutter/material.dart';
 
 class HomeActionButton extends StatelessWidget {

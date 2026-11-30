@@ -1,6 +1,7 @@
-/// 준비도 점수와 별도로, 생활·예산으로 견종 검색 조건을 만든다.
+/// 자가점검 점수와 생활 조건으로 견종 검색 조건을 만든다. 화면에는 점수를 쓰지 않는다.
 import '../diagnosis/care_profile.dart';
 import '../diagnosis/diagnosis_config.dart';
+import '../diagnosis/survey/survey_scorer.dart';
 import 'dog_breed.dart';
 
 /// 자가점검 입력으로 정한 견종 조건. 종합 점수와는 별도다.
@@ -19,16 +20,44 @@ class BreedPreference {
   final int? maxShedding;
   final String summary;
 
+  /// 자가점검: 생활·경제 점수로 활동량·미용 한도를 정한다. 숫자는 요약에 넣지 않는다.
+  factory BreedPreference.fromCheck({
+    required CareProfile profile,
+    required SurveyScore score,
+  }) {
+    final energy = energyForLifeScore(score.lifeScore);
+    final lowTime = energy <= 2;
+    final highTime = energy >= 4;
+    final maxBarking = profile.noiseSensitive || score.lifeScore < 50
+        ? 2
+        : null;
+    final maxGrooming = score.economyScore < 70 ? 2 : null;
+    final maxShedding =
+        profile.housingType == HousingType.studio ||
+            profile.housingType == HousingType.officetel
+        ? 2
+        : null;
+    final reasons = <String>[
+      if (lowTime) '점검 결과, 활동량이 낮은 견종',
+      if (highTime) '점검 결과, 활동량을 소화할 수 있는 견종',
+      if (!lowTime && !highTime) '점검 결과에 맞춘 중간 활동량 견종',
+      if (maxBarking != null) '짖음이 낮은 편인 견종',
+      if (maxGrooming != null) '미용 부담이 작은 견종',
+      if (maxShedding != null) '털 빠짐이 적은 견종',
+    ];
+    return BreedPreference(
+      energy: energy,
+      maxBarking: maxBarking,
+      maxGrooming: maxGrooming,
+      maxShedding: maxShedding,
+      summary: '${reasons.join(', ')}을 앞에 둡니다.',
+    );
+  }
+
   factory BreedPreference.fromProfile(CareProfile profile) {
-    final lowTime =
-        profile.absenceHours >= 8 ||
-        profile.careMinutes < 60 ||
-        profile.outingDaysPerWeek >= 5;
-    final highTime =
-        profile.absenceHours <= 4 &&
-        profile.careMinutes >= 90 &&
-        profile.outingDaysPerWeek <= 2;
-    final energy = lowTime ? 2 : (highTime ? 4 : 3);
+    final energy = energyForLifestyle(profile);
+    final lowTime = energy <= 2;
+    final highTime = energy >= 4;
     final maxBarking = profile.noiseSensitive ? 2 : null;
     final maxGrooming =
         profile.monthlyBudgetKrw < DiagnosisConfig.dogMonthlyMeanKrw ? 2 : null;
@@ -55,6 +84,39 @@ class BreedPreference {
       summary: '${reasons.join(', ')}을 앞에 둡니다.',
     );
   }
+}
+
+/// 자가점검 생활 점수를 활동량 1~5로 바꾼다. 화면에 이 숫자는 보이지 않는다.
+int energyForLifeScore(int lifeScore) {
+  if (lifeScore < 45) return 1;
+  if (lifeScore < 58) return 2;
+  if (lifeScore < 72) return 3;
+  if (lifeScore < 85) return 4;
+  return 5;
+}
+
+/// 부재·돌봄 시간으로 활동량 1~5를 정한다. 7일 기록 등 점검 점수가 없을 때 쓴다.
+int energyForLifestyle(CareProfile profile) {
+  final absence = profile.absenceHours;
+  final care = profile.careMinutes;
+  if (absence >= DiagnosisConfig.absenceWarningHours ||
+      care < DiagnosisConfig.careLowMinutes) {
+    return 1;
+  }
+  if (absence >= DiagnosisConfig.absenceMidHours ||
+      care < DiagnosisConfig.careMidMinutes) {
+    return 2;
+  }
+  if (absence <= DiagnosisConfig.absenceHighHours &&
+      care >= DiagnosisConfig.careHighMinutes) {
+    return 4;
+  }
+  if (absence <= DiagnosisConfig.absenceFullHours &&
+      care >= DiagnosisConfig.careFullMinutes &&
+      profile.outingDaysPerWeek <= DiagnosisConfig.outingFullDays) {
+    return 5;
+  }
+  return 3;
 }
 
 /// 원하는 활동량부터 찾고, 없으면 가까운 값을 이 순서로 시도한다.

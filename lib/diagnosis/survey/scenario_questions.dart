@@ -1,3 +1,4 @@
+/// 슬현 시나리오 자가점검 문항. 생활·경제·돌봄 각 10문항, 선택 3개. 점수는 어댑터가 60문항 엔진으로 넘긴다.
 class ScenarioQuestion {
   const ScenarioQuestion({
     required this.id,

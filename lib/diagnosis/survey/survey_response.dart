@@ -13,10 +13,16 @@ class SurveyResponse {
   final EconomyAnswers economy;
   final ResponsibilityAnswers responsibility;
 
-  /// 견종 추천용. 주거 형태는 쓰지 않고 아파트로만 둔다.
+  /// 견종 추천용. 주거·부재·돌봄을 생활 조건으로 넘긴다. 종합 점수는 넣지 않는다.
   CareProfile toCareProfile() {
     return CareProfile(
-      housingType: HousingType.apartment,
+      housingType: switch (life.housingType) {
+        SurveyHousingType.studio => HousingType.studio,
+        SurveyHousingType.officetel => HousingType.officetel,
+        SurveyHousingType.apartment => HousingType.apartment,
+        SurveyHousingType.house => HousingType.house,
+        SurveyHousingType.other => HousingType.studio,
+      },
       petPolicy: switch (life.petAllowed) {
         PetAllowed.allowed => PetPolicy.allowed,
         PetAllowed.unknown => PetPolicy.unknown,

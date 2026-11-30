@@ -6,7 +6,9 @@ import '../data/breed_match.dart';
 import '../data/breed_names_ko.dart';
 import '../data/dog_breed.dart';
 import '../data/dogs_api_client.dart';
+import '../data/korea_companion_breeds.dart';
 import '../diagnosis/care_profile.dart';
+import '../diagnosis/survey/survey_scorer.dart';
 import 'preparation/breed_detail_sheet.dart';
 
 /// 공공데이터 유기동물 API는 호출하지 않는다. 견종 검색만 한다.
@@ -14,11 +16,15 @@ class LinkedDataPanel extends StatefulWidget {
   const LinkedDataPanel({
     super.key,
     required this.profile,
+    this.score,
     this.dogsApi,
     this.openUrl,
   });
 
   final CareProfile profile;
+
+  /// 있으면 점검 점수로 견종을 고른다. 화면에는 점수를 쓰지 않는다.
+  final SurveyScore? score;
   final DogsApiClient? dogsApi;
 
   /// 견종백과 유튜브 열기. 테스트에서 브라우저를 막는다.
@@ -30,9 +36,12 @@ class LinkedDataPanel extends StatefulWidget {
 
 class _LinkedDataPanelState extends State<LinkedDataPanel> {
   final _nameController = TextEditingController();
-  late final BreedPreference _preference = BreedPreference.fromProfile(
-    widget.profile,
-  );
+  late final BreedPreference _preference = widget.score == null
+      ? BreedPreference.fromProfile(widget.profile)
+      : BreedPreference.fromCheck(
+          profile: widget.profile,
+          score: widget.score!,
+        );
   List<DogBreed> _breeds = const [];
   String? _breedMessage;
   bool _loadingBreeds = false;
@@ -49,7 +58,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
     super.dispose();
   }
 
-  /// 생활 시간에 맞춘 energy부터 검색하고, 결과가 없으면 인접 energy를 시도한다.
+  /// 생활 활동량으로 찾고, 국내 동반견만 남긴다. 모자라면 한국에서 흔한 이름으로 보강한다.
   Future<void> _loadRecommendation() async {
     setState(() {
       _loadingBreeds = true;
@@ -57,16 +66,34 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
     });
     try {
       final api = widget.dogsApi ?? DogsApiClient();
-      var found = const <DogBreed>[];
+      final byName = <String, DogBreed>{};
       for (final energy in energyQueryOrder(_preference.energy)) {
-        found = await api.search(energy: energy);
-        if (found.isNotEmpty) break;
+        for (final breed in keepKoreaCompanionBreeds(
+          await api.search(energy: energy),
+        )) {
+          byName[breed.name] = breed;
+        }
+        if (byName.length >= 5) break;
+      }
+      if (byName.length < 5) {
+        final extras =
+            koreaCompanionSearchNames[_preference.energy] ?? const <String>[];
+        for (final name in extras) {
+          for (final breed in keepKoreaCompanionBreeds(
+            await api.search(name: name),
+          )) {
+            byName[breed.name] = breed;
+          }
+          if (byName.length >= 5) break;
+        }
       }
       if (!mounted) return;
-      final ranked = rankBreeds(found, _preference);
+      final ranked = rankBreeds(byName.values.toList(), _preference);
       setState(() {
         _breeds = ranked;
-        _breedMessage = ranked.isEmpty ? '조건에 맞는 견종이 없습니다.' : null;
+        _breedMessage = ranked.isEmpty
+            ? '국내에서 흔히 키우는 견종 중 조건에 맞는 견종이 없습니다.'
+            : null;
       });
     } catch (error) {
       if (!mounted) return;
@@ -156,6 +183,15 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                 Text(
                   _preference.summary,
                   style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  '국내에서 흔히 키우는 견종만 추천합니다. 브로홀머·마스티프 같은 희귀 대형견은 넣지 않습니다.',
+                  style: TextStyle(
+                    height: 1.45,
+                    color: Color(0xFF4F84A7),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextField(

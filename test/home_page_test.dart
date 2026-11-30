@@ -1,4 +1,4 @@
-/// 로그인된 홈에서 자가점검·7일 기록으로 이동하는지.
+/// 로그인된 홈에서 자가진단·7일 기록으로 이동하는지.
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/auth/auth_controller.dart';
 import 'package:flutter_application_1/auth/auth_models.dart';
@@ -46,7 +46,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('홈 화면에서 자가점검 안내로 이동한다', (tester) async {
+  testWidgets('홈 화면에서 자가진단 안내로 이동한다', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(await loggedInApp());
@@ -54,11 +54,13 @@ void main() {
 
     expect(find.text('나에게 필요한 준비'), findsOneWidget);
     expect(find.byKey(const Key('selfCheckTile')), findsOneWidget);
+    expect(find.text('자가진단'), findsWidgets);
+    expect(find.byKey(const Key('selfSurveyTile')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('selfCheckTile')));
     await tester.pumpAndSettle();
 
-    expect(find.text('반려견 맞이를 위한\n준비도 자가점검'), findsOneWidget);
+    expect(find.text('반려견 맞이를 위한\n생활 시나리오 자가진단'), findsOneWidget);
   });
 
   testWidgets('홈 화면에서 7일 기록 비교 화면으로 이동한다', (tester) async {

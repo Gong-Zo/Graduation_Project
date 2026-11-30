@@ -16,11 +16,11 @@ Widget app(AuthController auth) {
 }
 
 Future<void> finishOnboarding(WidgetTester tester) async {
-  expect(find.text('반려견과의\n행복한 시작을 준비해요'), findsOneWidget);
+  expect(find.text('하루 장면으로\n함께할 생활을 그려 봐요'), findsOneWidget);
   await tester.tap(find.byKey(const Key('onboardingNextButton')));
   await tester.pumpAndSettle();
 
-  expect(find.text('나의 양육 준비도를\n체크해요'), findsOneWidget);
+  expect(find.text('견종 추천이 필요할 때는\n자가점검을 해요'), findsOneWidget);
   await tester.tap(find.byKey(const Key('onboardingNextButton')));
   await tester.pumpAndSettle();
 
@@ -84,7 +84,7 @@ void main() {
     await tester.pumpWidget(app(auth));
 
     expect(auth.session, isNull);
-    expect(find.text('반려견과의\n행복한 시작을 준비해요'), findsOneWidget);
+    expect(find.text('하루 장면으로\n함께할 생활을 그려 봐요'), findsOneWidget);
     await tester.tap(find.byKey(const Key('onboardingSkipButton')));
     await tester.pumpAndSettle();
 

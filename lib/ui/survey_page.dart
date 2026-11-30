@@ -1,17 +1,17 @@
+/// 60문항 자가점검 UI. 채점은 SurveyEngine, 결과 화면에 점수를 보여주고 견종 추천에도 쓴다.
 import 'package:flutter/material.dart';
 
 import '../auth/auth_scope.dart';
 import '../data/dogs_api_client.dart';
 import '../diagnosis/guide/readiness_guide_service.dart';
-import '../diagnosis/survey/legacy_scenario_adapter.dart';
-import '../diagnosis/survey/scenario_questions.dart';
 import '../diagnosis/survey/survey_engine.dart';
 import '../diagnosis/survey/survey_history_store.dart';
+import '../diagnosis/survey/survey_response.dart';
 import 'shared/app_page_route.dart';
 import 'shared/home_action_button.dart';
 import 'survey_result_page.dart';
 
-/// 안내 → 생활·경제·돌봄 책임 시나리오 → 기존 결과 화면.
+/// 안내 → 생활/경제/책임 20문항씩 → 점수 없는 결과·견종 추천. 회원 홈에서만 연다.
 class SurveyPage extends StatefulWidget {
   const SurveyPage({
     super.key,
@@ -20,6 +20,7 @@ class SurveyPage extends StatefulWidget {
     this.dogsApi,
   });
 
+  /// 테스트에서 메모리 저장소를 넣는다. 없으면 기기 저장소를 쓴다.
   final SurveyHistoryStore? historyStore;
   final ReadinessGuideService? guideService;
   final DogsApiClient? dogsApi;
@@ -30,44 +31,79 @@ class SurveyPage extends StatefulWidget {
 
 class _SurveyPageState extends State<SurveyPage> {
   static const _engine = SurveyEngine();
-  static const _sectionAccents = <Color>[
-    Color(0xFF4B94BE),
-    Color(0xFF678BC5),
-    Color(0xFF728BC3),
-  ];
-  static const _sectionTints = <Color>[
-    Color(0xFFE7F4FA),
-    Color(0xFFE8EFFB),
-    Color(0xFFEEF1FB),
-  ];
-  static const _sectionIcons = <IconData>[
-    Icons.home_outlined,
-    Icons.account_balance_wallet_outlined,
-    Icons.favorite_border_rounded,
-  ];
-  static final _steps = <_QuestionStep>[
-    for (
-      var sectionIndex = 0;
-      sectionIndex < scenarioSections.length;
-      sectionIndex++
-    )
-      for (
-        var questionIndex = 0;
-        questionIndex < scenarioSections[sectionIndex].questions.length;
-        questionIndex++
-      )
-        _QuestionStep(sectionIndex, questionIndex),
-  ];
-
   final _surveyScrollController = ScrollController();
-  final Map<String, int> _answers = {};
+
+  WeekdayAlone _weekdayAlone = WeekdayAlone.h4to5;
+  int _leaveHour = 8;
+  int _leaveMinute = 30;
+  int _returnHour = 19;
+  int _returnMinute = 0;
+  OutingDays _outingDays = OutingDays.d4to5;
+  WalkDays _walkDays = WalkDays.d3to4;
+  DailyCareTime _dailyCare = DailyCareTime.m60to89;
+  Ability _scheduledFeeding = Ability.mostly;
+  Ability _indoorPlay = Ability.mostly;
+  ToiletPlan _toiletPlan = ToiletPlan.indoor;
+  Ability _cleanToilet = Ability.mostly;
+  Ability _afterWalkHygiene = Ability.mostly;
+  NoiseBurden _noiseBurden = NoiseBurden.some;
+  WalkEnvironment _walkEnvironment = WalkEnvironment.some;
+  SurveyHousingType _housingType = SurveyHousingType.apartment;
+  PetAllowed _petAllowed = PetAllowed.allowed;
+  WalkBarrier _walkBarrier = WalkBarrier.overtime;
+  DentalCare _dentalCare = DentalCare.weekly2to3;
+  NightCare _nightCare = NightCare.someHours;
+  WeekdayWeekendGap _weekdayWeekendGap = WeekdayWeekendGap.little;
+  SurveyAllergy _allergy = SurveyAllergy.none;
+  final Set<LifeBurden> _burdens = {
+    LifeBurden.longAbsence,
+    LifeBurden.dailyWalk,
+  };
+
+  YesNo _canSustainBasicCost = YesNo.yes;
+  YesNo _hasSeparateBudget = YesNo.no;
+  MonthlyBudget _monthlyBudget = MonthlyBudget.k10to135;
+  YesNo _willTrackSpending = YesNo.yes;
+  YesNo _willPayOneYear = YesNo.yes;
+  YesNo _canCoverRoutineMedical = YesNo.yes;
+  EmergencyBand _emergencyFund = EmergencyBand.k10to30;
+  YesNo _plannedGroomingBudget = YesNo.no;
+  YesNo _canCoverOverrun = YesNo.yes;
+  YesNo _canCoverSeniorCost = YesNo.no;
+  InitialCost _initialCost = InitialCost.partial;
+  IncomeShare _incomeShare = IncomeShare.p5to10;
+  IncomeShock _incomeShock = IncomeShock.partial;
+  PetInsurance _petInsurance = PetInsurance.no;
+  YesNo _canCoverWithLivingCost = YesNo.yes;
+  BoardingBudget _boardingDayBudget = BoardingBudget.k2to4;
+  CheckupPerYear _checkupPerYear = CheckupPerYear.one;
+  YesNo _bigExpenseThisYear = YesNo.yes;
+  WhoPays _whoPays = WhoPays.self;
+  YesNo _canCoverOngoingVet = YesNo.no;
+
+  PrimaryCarer _primaryCarer = PrimaryCarer.self;
+  YesNo _hasWeekdayBackup = YesNo.no;
+  YesNo _hasSickBackup = YesNo.no;
+  TravelCare _travelCare = TravelCare.none;
+  TravelDays _travelDaysPerMonth = TravelDays.d2to3;
+  YesNo _checkedBoarding = YesNo.no;
+  YesNo _tookPreEducation = YesNo.no;
+  AppliedEducation _appliedEducation = AppliedEducation.notTaken;
+  YesNo _hasTenYearPlan = YesNo.no;
+  YesNo _hasMoveJobPlan = YesNo.no;
+  YesNo _knowsEmergencyClinic = YesNo.no;
+  YesNo _knowsNightClinic = YesNo.no;
+  YesNo _knowsLegalDuty = YesNo.yes;
+  YesNo _knowsBehaviorHelp = YesNo.no;
+  YesNo _knowsHealthResponse = YesNo.no;
+  HouseholdSize _householdSize = HouseholdSize.one;
+  YesNo _hasNoSupportPlan = YesNo.no;
+  YesNo _assignedDailyWalker = YesNo.yes;
+  HouseholdConsent _hasHouseholdConsent = HouseholdConsent.livesAlone;
+  YesNo _willKeepDespiteProblems = YesNo.yes;
 
   bool _started = false;
-  int _currentStep = 0;
-
-  _QuestionStep get _step => _steps[_currentStep];
-  ScenarioSection get _section => scenarioSections[_step.sectionIndex];
-  ScenarioQuestion get _question => _section.questions[_step.questionIndex];
+  int _surveySection = 0;
 
   @override
   void dispose() {
@@ -75,36 +111,89 @@ class _SurveyPageState extends State<SurveyPage> {
     super.dispose();
   }
 
-  void _moveToStep(int step) {
-    if (step < 0 || step >= _steps.length || step == _currentStep) return;
-    setState(() => _currentStep = step);
+  /// 20문항 단위 페이지를 바꾸고 스크롤을 맨 위로 올린다.
+  void _moveToSurveySection(int section) {
+    setState(() => _surveySection = section);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_surveyScrollController.hasClients) {
-        _surveyScrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-        );
+        _surveyScrollController.jumpTo(0);
       }
     });
   }
 
-  void _nextQuestion() {
-    if (!_answers.containsKey(_question.id)) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('답변을 선택해 주세요.')));
-      return;
-    }
-    if (_currentStep == _steps.length - 1) {
-      _submit();
-    } else {
-      _moveToStep(_currentStep + 1);
-    }
-  }
-
+  /// 응답을 SurveyEngine에 넣고, 로그인한 회원이면 기기 기록에 남긴다.
   Future<void> _submit() async {
-    final response = legacyResponseFromScenarios(_answers);
+    final response = SurveyResponse(
+      life: LifeAnswers(
+        weekdayAlone: _weekdayAlone,
+        leaveHour: _leaveHour,
+        leaveMinute: _leaveMinute,
+        returnHour: _returnHour,
+        returnMinute: _returnMinute,
+        outingDays: _outingDays,
+        walkDays: _walkDays,
+        dailyCare: _dailyCare,
+        scheduledFeeding: _scheduledFeeding,
+        indoorPlay: _indoorPlay,
+        toiletPlan: _toiletPlan,
+        cleanToilet: _cleanToilet,
+        afterWalkHygiene: _afterWalkHygiene,
+        noiseBurden: _noiseBurden,
+        walkEnvironment: _walkEnvironment,
+        housingType: _housingType,
+        petAllowed: _petAllowed,
+        walkBarrier: _walkBarrier,
+        dentalCare: _dentalCare,
+        nightCare: _nightCare,
+        weekdayWeekendGap: _weekdayWeekendGap,
+        allergy: _allergy,
+        burdens: _burdens.toList(),
+      ),
+      economy: EconomyAnswers(
+        canSustainBasicCost: _canSustainBasicCost,
+        hasSeparateBudget: _hasSeparateBudget,
+        monthlyBudget: _monthlyBudget,
+        willTrackSpending: _willTrackSpending,
+        willPayOneYear: _willPayOneYear,
+        canCoverRoutineMedical: _canCoverRoutineMedical,
+        emergencyFund: _emergencyFund,
+        plannedGroomingBudget: _plannedGroomingBudget,
+        canCoverOverrun: _canCoverOverrun,
+        canCoverSeniorCost: _canCoverSeniorCost,
+        initialCost: _initialCost,
+        incomeShare: _incomeShare,
+        incomeShock: _incomeShock,
+        petInsurance: _petInsurance,
+        canCoverWithLivingCost: _canCoverWithLivingCost,
+        boardingDayBudget: _boardingDayBudget,
+        checkupPerYear: _checkupPerYear,
+        bigExpenseThisYear: _bigExpenseThisYear,
+        whoPays: _whoPays,
+        canCoverOngoingVet: _canCoverOngoingVet,
+      ),
+      responsibility: ResponsibilityAnswers(
+        primaryCarer: _primaryCarer,
+        hasWeekdayBackup: _hasWeekdayBackup,
+        hasSickBackup: _hasSickBackup,
+        travelCare: _travelCare,
+        travelDaysPerMonth: _travelDaysPerMonth,
+        checkedBoarding: _checkedBoarding,
+        tookPreEducation: _tookPreEducation,
+        appliedEducation: _appliedEducation,
+        hasTenYearPlan: _hasTenYearPlan,
+        hasMoveJobPlan: _hasMoveJobPlan,
+        knowsEmergencyClinic: _knowsEmergencyClinic,
+        knowsNightClinic: _knowsNightClinic,
+        knowsLegalDuty: _knowsLegalDuty,
+        knowsBehaviorHelp: _knowsBehaviorHelp,
+        knowsHealthResponse: _knowsHealthResponse,
+        householdSize: _householdSize,
+        hasNoSupportPlan: _hasNoSupportPlan,
+        assignedDailyWalker: _assignedDailyWalker,
+        hasHouseholdConsent: _hasHouseholdConsent,
+        willKeepDespiteProblems: _willKeepDespiteProblems,
+      ),
+    );
     final score = _engine.evaluate(response);
     final profile = response.toCareProfile();
     final session = AuthScope.maybeOf(context)?.session;
@@ -116,6 +205,7 @@ class _SurveyPageState extends State<SurveyPage> {
               .then((_) => true);
     final guideFuture = (widget.guideService ?? ReadinessGuideService())
         .explain(score.toReadinessResult(profile));
+    if (!mounted) return;
     await Navigator.of(context).push(
       appPageRoute<void>(
         builder: (_) => SurveyResultPage(
@@ -133,10 +223,9 @@ class _SurveyPageState extends State<SurveyPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F8FC),
+      backgroundColor: const Color(0xFFF7F5EF),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF3F8FC),
-        centerTitle: true,
+        backgroundColor: const Color(0xFFF7F5EF),
         leading: _started
             ? IconButton(
                 tooltip: '시작 안내로',
@@ -147,28 +236,11 @@ class _SurveyPageState extends State<SurveyPage> {
         title: Text(_started ? '준비도 자가점검' : '펫비포'),
         actions: [HomeActionButton(confirmBeforeLeaving: _started)],
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.015),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          ),
-        ),
-        child: KeyedSubtree(
-          key: ValueKey(_started),
-          child: _started ? _scenarioBody() : _welcomeBody(),
-        ),
-      ),
+      body: _started ? _surveyBody() : _welcomeBody(),
     );
   }
 
+  /// 시작 전 안내. 점수는 아직 계산하지 않는다.
   Widget _welcomeBody() {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
@@ -178,266 +250,135 @@ class _SurveyPageState extends State<SurveyPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: ListView(
-            physics: const BouncingScrollPhysics(
-              parent: AlwaysScrollableScrollPhysics(),
-            ),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
-              _welcomeHero(theme, primary),
-              const SizedBox(height: 26),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Text(
-                      '이번 점검에서 살펴봐요',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: const Color(0xFF263B4D),
-                        fontWeight: FontWeight.w800,
+              Container(
+                height: 230,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE7EFE5),
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: 20,
+                      right: 24,
+                      child: Icon(
+                        Icons.auto_awesome,
+                        color: primary.withValues(alpha: 0.35),
+                        size: 28,
                       ),
                     ),
-                  ),
-                  Text(
-                    '3개 영역 · 30문항',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: const Color(0xFF71899A),
+                    Positioned(
+                      bottom: 20,
+                      left: 28,
+                      child: Icon(
+                        Icons.circle,
+                        color: const Color(0xFFC9DCC8).withValues(alpha: 0.7),
+                        size: 40,
+                      ),
                     ),
-                  ),
-                ],
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircleAvatar(
+                          radius: 48,
+                          backgroundColor: Colors.white,
+                          child: Icon(Icons.pets, size: 52, color: primary),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          '함께할 일상을 미리 그려봐요',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF24352A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                '반려견 맞이를 위한\n준비도 자가점검',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  height: 1.25,
+                  color: const Color(0xFF24352A),
+                ),
               ),
               const SizedBox(height: 12),
+              Text(
+                '정답을 고르는 시험이 아니에요. 지금의 생활을 차근차근 돌아보고, 미리 준비하면 좋을 점을 확인해 보세요.',
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  height: 1.5,
+                  color: const Color(0xFF5F6A60),
+                ),
+              ),
+              const SizedBox(height: 22),
               Card(
                 color: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: const BorderSide(color: Color(0xFFE3ECF2)),
+                  side: const BorderSide(color: Color(0xFFE8E6DE)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     children: [
                       _welcomePoint(
                         context,
                         icon: Icons.schedule_rounded,
                         title: '생활 준비',
-                        detail: '일상에서 마주할 상황을 살펴봐요',
-                        meta: '10문항',
-                        tint: const Color(0xFFE7F4FA),
-                        iconColor: const Color(0xFF4B94BE),
+                        detail: '산책과 돌봄 시간을 살펴봐요',
                       ),
-                      const Divider(height: 1, indent: 58),
+                      const Divider(height: 24),
                       _welcomePoint(
                         context,
                         icon: Icons.account_balance_wallet_outlined,
                         title: '경제 준비',
-                        detail: '꾸준히 감당할 비용을 확인해요',
-                        meta: '10문항',
-                        tint: const Color(0xFFE8EFFB),
-                        iconColor: const Color(0xFF678BC5),
+                        detail: '꾸준한 양육비와 예산을 확인해요',
                       ),
-                      const Divider(height: 1, indent: 58),
+                      const Divider(height: 24),
                       _welcomePoint(
                         context,
                         icon: Icons.favorite_border_rounded,
-                        title: '돌봄 책임',
-                        detail: '오래 함께할 계획을 돌아봐요',
-                        meta: '10문항',
-                        tint: const Color(0xFFEEF1FB),
-                        iconColor: const Color(0xFF728BC3),
+                        title: '돌봄 준비',
+                        detail: '긴 시간 함께할 계획을 돌아봐요',
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF5FB),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFD8EAF4)),
+              const SizedBox(height: 22),
+              FilledButton(
+                onPressed: () => setState(() => _started = true),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  backgroundColor: primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const CircleAvatar(
-                      radius: 19,
-                      backgroundColor: Color(0xFFD9EDF7),
-                      child: Icon(
-                        Icons.lightbulb_outline_rounded,
-                        color: Color(0xFF4B8FB5),
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '정답보다 솔직한 마음이 중요해요',
-                            style: theme.textTheme.labelLarge?.copyWith(
-                              color: const Color(0xFF3D718F),
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '각 상황에서 나에게 가장 가까운 선택지를 골라주세요.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFF668196),
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                child: const Text(
+                  '자가점검 시작하기',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                '생활 · 경제 · 책임 영역을 함께 점검합니다',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF737A72),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _welcomeHero(ThemeData theme, Color primary) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFBFE8F5), Color(0xFFC9D8F4)],
-        ),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4B83A3).withValues(alpha: 0.16),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            right: -30,
-            top: -50,
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.25),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 24,
-            bottom: -48,
-            child: Container(
-              width: 112,
-              height: 112,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.45),
-                  width: 15,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.62),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '오늘 시작할 수 있어요',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: const Color(0xFF3F718C),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        '함께할 일상을 미리 그려봐요',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: const Color(0xFF244B65),
-                          fontWeight: FontWeight.w800,
-                          height: 1.25,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '생활 · 경제 · 돌봄 준비를 돌아봐요',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF4C6F82),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      FilledButton.icon(
-                        onPressed: () => setState(() => _started = true),
-                        icon: const Icon(Icons.arrow_forward_rounded, size: 17),
-                        label: const Text('자가점검 시작하기'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 42),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          backgroundColor: const Color(0xFF4B94BE),
-                          foregroundColor: Colors.white,
-                          shape: const StadiumBorder(),
-                          textStyle: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 78,
-                  height: 78,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.68),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      width: 2,
-                    ),
-                  ),
-                  child: Icon(Icons.pets_rounded, color: primary, size: 43),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            right: 24,
-            top: 26,
-            child: Icon(
-              Icons.auto_awesome_rounded,
-              color: const Color(0xFF5B91B5).withValues(alpha: 0.72),
-              size: 20,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -447,624 +388,723 @@ class _SurveyPageState extends State<SurveyPage> {
     required IconData icon,
     required String title,
     required String detail,
-    required String meta,
-    required Color tint,
-    required Color iconColor,
   }) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 21,
-            backgroundColor: tint,
-            child: Icon(icon, color: iconColor, size: 21),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: const Color(0xFF2E4556),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  detail,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF71899A),
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-            decoration: BoxDecoration(
-              color: tint,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              meta,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: iconColor,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _scenarioBody() {
-    return Column(
+    final primary = Theme.of(context).colorScheme.primary;
+    return Row(
       children: [
+        CircleAvatar(
+          radius: 22,
+          backgroundColor: const Color(0xFFEDF3EB),
+          child: Icon(icon, color: primary, size: 22),
+        ),
+        const SizedBox(width: 14),
         Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                key: const Key('scenarioQuestionPage'),
-                controller: _surveyScrollController,
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                children: [
-                  _sectionHeader(_section, _step.questionIndex + 1),
-                  const SizedBox(height: 16),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.015, 0),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    ),
-                    child: _questionCard(_question, _step.questionIndex),
-                  ),
-                ],
-              ),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 3),
+              Text(detail, style: Theme.of(context).textTheme.bodySmall),
+            ],
           ),
         ),
-        _navigationBar(),
+        Icon(Icons.check_circle, color: primary, size: 20),
       ],
     );
   }
 
-  Widget _navigationBar() {
-    final isLastQuestion = _currentStep == _steps.length - 1;
-    final hasAnswer = _answers.containsKey(_question.id);
-    return SafeArea(
-      top: false,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-        decoration: BoxDecoration(
+  /// 생활·경제·책임 문항. _surveySection이 페이지 번호다.
+  Widget _surveyBody() {
+    const sectionNames = ['생활', '경제', '돌봄 책임'];
+    return ListView(
+      controller: _surveyScrollController,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      children: [
+        Card(
           color: Colors.white,
-          border: const Border(top: BorderSide(color: Color(0xFFE3EDF3))),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF3B6078).withValues(alpha: 0.045),
-              blurRadius: 12,
-              offset: const Offset(0, -4),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFFE8E6DE)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '현재 생활을 기준으로 답해 주세요',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '생활·경제·돌봄 책임, 세 영역을 차례대로 살펴봅니다.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF5F6A60),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    for (var index = 0; index < sectionNames.length; index++)
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: index == sectionNames.length - 1 ? 0 : 6,
+                          ),
+                          child: Column(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  minHeight: 6,
+                                  value: index <= _surveySection ? 1 : 0,
+                                  backgroundColor: const Color(0xFFE7E9E3),
+                                  color: const Color(0xFF2F6F4E),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                sectionNames[index],
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: index == _surveySection
+                                          ? const Color(0xFF2F6F4E)
+                                          : const Color(0xFF7A8178),
+                                      fontWeight: index == _surveySection
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (_surveySection == 0) ...[
+          _sectionTitle('A. 생활'),
+          _drop('1. 평일 혼자 두는 시간', _weekdayAlone, {
+            WeekdayAlone.under1: '1시간 미만',
+            WeekdayAlone.h1to2: '1~2시간',
+            WeekdayAlone.h2to3: '2~3시간',
+            WeekdayAlone.h3to4: '3~4시간',
+            WeekdayAlone.h4to5: '4~5시간',
+            WeekdayAlone.h5plus: '5시간 이상',
+          }, (v) => _weekdayAlone = v),
+          _timeRow(),
+          _drop('3. 일주일 외출 일수', _outingDays, {
+            OutingDays.d0to1: '0~1일',
+            OutingDays.d2to3: '2~3일',
+            OutingDays.d4to5: '4~5일',
+            OutingDays.d6to7: '6~7일',
+          }, (v) => _outingDays = v),
+          _drop('4. 산책 가능 일수', _walkDays, {
+            WalkDays.everyday: '매일',
+            WalkDays.d5to6: '주 5~6일',
+            WalkDays.d3to4: '주 3~4일',
+            WalkDays.d1to2: '주 1~2일',
+            WalkDays.hard: '실천하기 어려움',
+          }, (v) => _walkDays = v),
+          _drop('5. 하루 직접 돌봄 시간', _dailyCare, {
+            DailyCareTime.under30: '30분 미만',
+            DailyCareTime.m30to59: '30~59분',
+            DailyCareTime.m60to89: '60~89분',
+            DailyCareTime.m90to119: '90~119분',
+            DailyCareTime.m120plus: '120분 이상',
+            DailyCareTime.unknown: '판단하기 어려움',
+          }, (v) => _dailyCare = v),
+          _drop(
+            '6. 정시 급여',
+            _scheduledFeeding,
+            _ability,
+            (v) => _scheduledFeeding = v,
+          ),
+          _drop('7. 실내 놀이·훈련', _indoorPlay, _ability, (v) => _indoorPlay = v),
+          _drop('8. 배변 장소 계획', _toiletPlan, {
+            ToiletPlan.indoor: '실내 배변 중심',
+            ToiletPlan.mostlyIndoor: '주로 실내·일부 실외',
+            ToiletPlan.mixed: '실내외 병행',
+            ToiletPlan.outdoor: '주로 실외',
+            ToiletPlan.undecided: '미정',
+          }, (v) => _toiletPlan = v),
+          _drop(
+            '9. 배변 후 즉시 청결',
+            _cleanToilet,
+            _ability3,
+            (v) => _cleanToilet = v,
+          ),
+          _drop(
+            '10. 산책 후 위생',
+            _afterWalkHygiene,
+            _ability3,
+            (v) => _afterWalkHygiene = v,
+          ),
+          _drop('11. 소음 부담', _noiseBurden, {
+            NoiseBurden.none: '부담이 거의 없음',
+            NoiseBurden.some: '어느 정도 부담됨',
+            NoiseBurden.high: '부담이 큼',
+            NoiseBurden.unknown: '판단하기 어려움',
+          }, (v) => _noiseBurden = v),
+          _drop('12. 산책 환경', _walkEnvironment, {
+            WalkEnvironment.enough: '충분함',
+            WalkEnvironment.some: '어느 정도 마련되어 있음',
+            WalkEnvironment.lacking: '부족함',
+            WalkEnvironment.unchecked: '확인하지 못함',
+          }, (v) => _walkEnvironment = v),
+          _drop('13. 주거 형태', _housingType, {
+            SurveyHousingType.studio: '원룸',
+            SurveyHousingType.officetel: '오피스텔',
+            SurveyHousingType.apartment: '아파트',
+            SurveyHousingType.house: '주택',
+            SurveyHousingType.other: '기타',
+          }, (v) => _housingType = v),
+          _drop('14. 반려동물 사육', _petAllowed, {
+            PetAllowed.allowed: '가능',
+            PetAllowed.unknown: '모름',
+            PetAllowed.forbidden: '불가',
+          }, (v) => _petAllowed = v),
+          _drop('15. 산책을 못 지킬 이유', _walkBarrier, {
+            WalkBarrier.overtime: '야근·학업',
+            WalkBarrier.weather: '날씨',
+            WalkBarrier.fatigue: '피로',
+            WalkBarrier.health: '건강 문제',
+            WalkBarrier.noHelper: '대신 돌봐줄 사람 부족',
+            WalkBarrier.noPlace: '산책 장소 부족',
+            WalkBarrier.none: '특별히 예상되는 어려움 없음',
+          }, (v) => _walkBarrier = v),
+          _drop('16. 구강 관리', _dentalCare, {
+            DentalCare.daily: '매일 가능',
+            DentalCare.weekly2to3: '주 2~3회 가능',
+            DentalCare.weekly1: '주 1회 정도 가능',
+            DentalCare.hard: '꾸준한 관리가 어려움',
+            DentalCare.unknown: '방법을 잘 모름',
+          }, (v) => _dentalCare = v),
+          _drop('17. 야간 돌봄', _nightCare, {
+            NightCare.always: '언제든 대응 가능',
+            NightCare.someHours: '일부 시간대에만 가능',
+            NightCare.hard: '대응이 어려울 수 있음',
+            NightCare.needsHelp: '함께 대응할 사람이 필요함',
+          }, (v) => _nightCare = v),
+          _drop('18. 평일·주말 차이', _weekdayWeekendGap, {
+            WeekdayWeekendGap.same: '거의 같음',
+            WeekdayWeekendGap.little: '조금 다름',
+            WeekdayWeekendGap.much: '많이 다름',
+          }, (v) => _weekdayWeekendGap = v),
+          _drop('19. 알레르기', _allergy, {
+            SurveyAllergy.none: '없음',
+            SurveyAllergy.mild: '약함',
+            SurveyAllergy.severe: '심함',
+            SurveyAllergy.unchecked: '아직 확인 안 함',
+          }, (v) => _allergy = v),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 8),
+            child: Text('20. 가장 부담될 생활 요소 (최대 3개)'),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final entry in {
+                LifeBurden.longAbsence: '장시간 외출',
+                LifeBurden.dailyWalk: '매일 산책',
+                LifeBurden.toilet: '배변 관리',
+                LifeBurden.noise: '소음 문제',
+                LifeBurden.alone: '혼자 돌보는 부담',
+                LifeBurden.play: '놀이·훈련 시간',
+                LifeBurden.hygiene: '위생 관리',
+                LifeBurden.sleep: '수면 방해',
+                LifeBurden.other: '기타',
+              }.entries)
+                FilterChip(
+                  label: Text(entry.value),
+                  selected: _burdens.contains(entry.key),
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        if (_burdens.length < 3) _burdens.add(entry.key);
+                      } else {
+                        _burdens.remove(entry.key);
+                      }
+                    });
+                  },
+                ),
+            ],
+          ),
+        ],
+        if (_surveySection == 1) ...[
+          _sectionTitle('B. 경제적 준비'),
+          _drop(
+            '1. 기본 양육비 지속 감당',
+            _canSustainBasicCost,
+            _yesNo,
+            (v) => _canSustainBasicCost = v,
+          ),
+          _drop(
+            '2. 매달 예산 별도 확보',
+            _hasSeparateBudget,
+            _yesNo,
+            (v) => _hasSeparateBudget = v,
+          ),
+          _drop('3. 한 달 양육비(병원 제외)', _monthlyBudget, {
+            MonthlyBudget.under3: '3만 미만',
+            MonthlyBudget.k3to5: '3~5만',
+            MonthlyBudget.k5to7: '5~7만',
+            MonthlyBudget.k7to10: '7~10만',
+            MonthlyBudget.k10to135: '10~13.5만',
+            MonthlyBudget.k135plus: '13.5만 이상',
+          }, (v) => _monthlyBudget = v),
+          _drop(
+            '4. 지출 점검 계획',
+            _willTrackSpending,
+            _yesNo,
+            (v) => _willTrackSpending = v,
+          ),
+          _drop(
+            '5. 1년 이상 부담 계획',
+            _willPayOneYear,
+            _yesNo,
+            (v) => _willPayOneYear = v,
+          ),
+          _drop(
+            '6. 정기 의료비 감당',
+            _canCoverRoutineMedical,
+            _yesNo,
+            (v) => _canCoverRoutineMedical = v,
+          ),
+          _drop('7. 예상치 못한 지출', _emergencyFund, {
+            EmergencyBand.under10: '10만 미만',
+            EmergencyBand.k10to30: '10~30만',
+            EmergencyBand.k30to50: '30~50만',
+            EmergencyBand.k50plus: '50만 이상',
+            EmergencyBand.none: '없음',
+          }, (v) => _emergencyFund = v),
+          _drop(
+            '8. 미용 예산 계획',
+            _plannedGroomingBudget,
+            _yesNo,
+            (v) => _plannedGroomingBudget = v,
+          ),
+          _drop(
+            '9. 예상보다 비용이 늘 때',
+            _canCoverOverrun,
+            _yesNo,
+            (v) => _canCoverOverrun = v,
+          ),
+          _drop(
+            '10. 노령기 비용',
+            _canCoverSeniorCost,
+            _yesNo,
+            (v) => _canCoverSeniorCost = v,
+          ),
+          _drop('11. 입양 초기 비용', _initialCost, {
+            InitialCost.full: '전액 가능',
+            InitialCost.partial: '일부 가능',
+            InitialCost.hard: '어려움',
+          }, (v) => _initialCost = v),
+          _drop('12. 월 소득 대비 양육비', _incomeShare, {
+            IncomeShare.under5: '5% 미만',
+            IncomeShare.p5to10: '5~10%',
+            IncomeShare.p10plus: '10% 이상',
+            IncomeShare.unknown: '모름',
+          }, (v) => _incomeShare = v),
+          _drop('13. 소득이 줄어도 유지', _incomeShock, {
+            IncomeShock.maintain: '유지',
+            IncomeShock.partial: '일부',
+            IncomeShock.hard: '어려움',
+          }, (v) => _incomeShock = v),
+          _drop('14. 펫보험', _petInsurance, {
+            PetInsurance.yesOrPlan: '들었거나 들 계획',
+            PetInsurance.no: '없음',
+          }, (v) => _petInsurance = v),
+          _drop(
+            '15. 생활비와 동시 감당',
+            _canCoverWithLivingCost,
+            _yesNo,
+            (v) => _canCoverWithLivingCost = v,
+          ),
+          _drop('16. 하루 위탁비', _boardingDayBudget, {
+            BoardingBudget.under2: '2만 미만',
+            BoardingBudget.k2to4: '2~4만',
+            BoardingBudget.k4to6: '4~6만',
+            BoardingBudget.k6plus: '6만 이상',
+            BoardingBudget.unknown: '모름',
+          }, (v) => _boardingDayBudget = v),
+          _drop('17. 정기 검진 횟수', _checkupPerYear, {
+            CheckupPerYear.zero: '0회',
+            CheckupPerYear.one: '1회',
+            CheckupPerYear.two: '2회',
+            CheckupPerYear.threePlus: '3회 이상',
+          }, (v) => _checkupPerYear = v),
+          _drop(
+            '18. 1년 안 큰 지출',
+            _bigExpenseThisYear,
+            _yesNo,
+            (v) => _bigExpenseThisYear = v,
+          ),
+          _drop('19. 비용 부담', _whoPays, {
+            WhoPays.self: '본인이 거의 다 냄',
+            WhoPays.family: '가족과 나눔',
+          }, (v) => _whoPays = v),
+          _drop(
+            '20. 지속 병원비',
+            _canCoverOngoingVet,
+            _yesNo,
+            (v) => _canCoverOngoingVet = v,
+          ),
+        ],
+        if (_surveySection == 2) ...[
+          _sectionTitle('C. 돌봄 책임 계획'),
+          _drop('1. 주된 돌봄', _primaryCarer, {
+            PrimaryCarer.self: '본인',
+            PrimaryCarer.familyShare: '가족과 나눔',
+            PrimaryCarer.service: '돌봄 서비스',
+          }, (v) => _primaryCarer = v),
+          _drop(
+            '2. 평일 낮 대체 돌봄',
+            _hasWeekdayBackup,
+            _yesNo,
+            (v) => _hasWeekdayBackup = v,
+          ),
+          _drop(
+            '3. 아플 때 대체 돌봄',
+            _hasSickBackup,
+            _yesNo,
+            (v) => _hasSickBackup = v,
+          ),
+          _drop('4. 여행·외박 돌봄', _travelCare, {
+            TravelCare.together: '동반',
+            TravelCare.family: '가족·지인',
+            TravelCare.boarding: '위탁',
+            TravelCare.none: '아직 없음',
+          }, (v) => _travelCare = v),
+          _drop('5. 한 달 외박 일수', _travelDaysPerMonth, {
+            TravelDays.d0to1: '0~1일',
+            TravelDays.d2to3: '2~3일',
+            TravelDays.d4to5: '4~5일',
+            TravelDays.d6plus: '6일 이상',
+          }, (v) => _travelDaysPerMonth = v),
+          _drop(
+            '6. 위탁 시설을 알아보았나',
+            _checkedBoarding,
+            _yesNo,
+            (v) => _checkedBoarding = v,
+          ),
+          _drop(
+            '7. 입양 전 교육',
+            _tookPreEducation,
+            _yesNo,
+            (v) => _tookPreEducation = v,
+          ),
+          _drop('8. 교육을 계획에 반영', _appliedEducation, {
+            AppliedEducation.yes: '반영함',
+            AppliedEducation.no: '반영하지 않음',
+            AppliedEducation.notTaken: '교육을 듣지 않음',
+          }, (v) => _appliedEducation = v),
+          _drop(
+            '9. 10년 이상 계획',
+            _hasTenYearPlan,
+            _yesNo,
+            (v) => _hasTenYearPlan = v,
+          ),
+          _drop(
+            '10. 이사·취업 후에도 양육',
+            _hasMoveJobPlan,
+            _yesNo,
+            (v) => _hasMoveJobPlan = v,
+          ),
+          _drop(
+            '11. 응급 병원',
+            _knowsEmergencyClinic,
+            _yesNo,
+            (v) => _knowsEmergencyClinic = v,
+          ),
+          _drop(
+            '12. 야간·휴일 병원',
+            _knowsNightClinic,
+            _yesNo,
+            (v) => _knowsNightClinic = v,
+          ),
+          _drop(
+            '13. 법적 의무',
+            _knowsLegalDuty,
+            _yesNo,
+            (v) => _knowsLegalDuty = v,
+          ),
+          _drop(
+            '14. 문제행동 전문가',
+            _knowsBehaviorHelp,
+            _yesNo,
+            (v) => _knowsBehaviorHelp = v,
+          ),
+          _drop(
+            '15. 건강 이상 대처',
+            _knowsHealthResponse,
+            _yesNo,
+            (v) => _knowsHealthResponse = v,
+          ),
+          _drop('16. 함께 사는 사람', _householdSize, {
+            HouseholdSize.one: '1명',
+            HouseholdSize.two: '2명',
+            HouseholdSize.threePlus: '3명 이상',
+          }, (v) => _householdSize = v),
+          _drop(
+            '17. 비협조 시 대책',
+            _hasNoSupportPlan,
+            _yesNo,
+            (v) => _hasNoSupportPlan = v,
+          ),
+          _drop(
+            '18. 산책 담당자를 정했나',
+            _assignedDailyWalker,
+            _yesNo,
+            (v) => _assignedDailyWalker = v,
+          ),
+          _drop('19. 동거인 동의', _hasHouseholdConsent, {
+            HouseholdConsent.yes: '동의함',
+            HouseholdConsent.no: '동의 없음',
+            HouseholdConsent.livesAlone: '혼자 거주',
+          }, (v) => _hasHouseholdConsent = v),
+          _drop(
+            '20. 질병·행동 문제 후에도 책임',
+            _willKeepDespiteProblems,
+            _yesNo,
+            (v) => _willKeepDespiteProblems = v,
+          ),
+        ],
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            if (_surveySection > 0) ...[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _moveToSurveySection(_surveySection - 1),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(54),
+                    foregroundColor: const Color(0xFF2F6F4E),
+                    side: const BorderSide(color: Color(0xFF2F6F4E)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: const Text('이전'),
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: FilledButton(
+                onPressed: () {
+                  if (_surveySection < sectionNames.length - 1) {
+                    _moveToSurveySection(_surveySection + 1);
+                  } else {
+                    _submit();
+                  }
+                },
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  backgroundColor: const Color(0xFF2F6F4E),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(
+                  _surveySection == sectionNames.length - 1 ? '결과 확인하기' : '다음',
+                ),
+              ),
             ),
           ],
         ),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      hasAnswer
-                          ? Icons.check_circle_rounded
-                          : Icons.info_outline_rounded,
-                      size: 17,
-                      color: hasAnswer
-                          ? _sectionAccents[_step.sectionIndex]
-                          : const Color(0xFF8A9DA9),
-                    ),
-                    const SizedBox(width: 7),
-                    Expanded(
-                      child: Text(
-                        hasAnswer ? '선택한 답변이 반영되었어요' : '가장 가까운 답변 하나를 선택해 주세요',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: const Color(0xFF71899A),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '${_currentStep + 1} / ${_steps.length}',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF8297A5),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        key: const Key('surveyPreviousButton'),
-                        onPressed: _currentStep == 0
-                            ? null
-                            : () => _moveToStep(_currentStep - 1),
-                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                        label: const Text('이전'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(50),
-                          foregroundColor: const Color(0xFF438FB8),
-                          side: const BorderSide(color: Color(0xFFD2E5EF)),
-                          shape: const StadiumBorder(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: const Key('surveyNextButton'),
-                        onPressed: _nextQuestion,
-                        icon: Icon(
-                          isLastQuestion
-                              ? Icons.auto_awesome_rounded
-                              : Icons.arrow_forward_rounded,
-                          size: 18,
-                        ),
-                        label: Text(isLastQuestion ? '결과 확인하기' : '다음'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(50),
-                          backgroundColor: _sectionAccents[_step.sectionIndex],
-                          elevation: 2,
-                          shadowColor: _sectionAccents[_step.sectionIndex]
-                              .withValues(alpha: 0.2),
-                          shape: const StadiumBorder(),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 
-  Widget _sectionHeader(ScenarioSection section, int questionNumber) {
-    final sectionNumber = (_step.sectionIndex + 1).toString().padLeft(2, '0');
-    final accent = _sectionAccents[_step.sectionIndex];
-    final tint = _sectionTints[_step.sectionIndex];
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.white, tint.withValues(alpha: 0.62)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: tint),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(
-                  _sectionIcons[_step.sectionIndex],
-                  color: accent,
-                  size: 23,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'PART $sectionNumber. ${section.title}',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: const Color(0xFF2D4658),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.88),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: tint),
-                ),
-                child: Text(
-                  '$questionNumber/${section.questions.length}',
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: accent,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 11),
-          Text(
-            section.subtitle,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: const Color(0xFF5F7787),
-              fontStyle: FontStyle.italic,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(
-                '이 영역 진행률',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: const Color(0xFF708898),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '전체 ${_currentStep + 1}/${_steps.length}',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: const Color(0xFF708898),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: questionNumber / section.questions.length,
-                    minHeight: 7,
-                    backgroundColor: const Color(0xFFE2EDF3),
-                    color: accent,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              for (var index = 0; index < scenarioSections.length; index++)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: index == scenarioSections.length - 1 ? 0 : 7,
-                    ),
-                    child: Column(
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: index <= _step.sectionIndex
-                                ? accent.withValues(
-                                    alpha: index == _step.sectionIndex
-                                        ? 1
-                                        : 0.55,
-                                  )
-                                : const Color(0xFFE2EDF3),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          scenarioSections[index].title,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: index == _step.sectionIndex
-                                    ? const Color(0xFF4B82A1)
-                                    : const Color(0xFF93A4AF),
-                                fontWeight: index == _step.sectionIndex
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  static const _yesNo = {YesNo.yes: '예', YesNo.no: '아니요'};
+  static const _ability = {
+    Ability.full: '충분히 가능',
+    Ability.mostly: '대체로 가능',
+    Ability.hard: '어려울 수 있음',
+    Ability.unknown: '판단하기 어려움',
+  };
+  static const _ability3 = {
+    Ability.full: '항상 가능',
+    Ability.mostly: '대체로 가능',
+    Ability.hard: '어려울 수 있음',
+  };
 
-  Widget _questionCard(ScenarioQuestion question, int index) {
-    final accent = _sectionAccents[_step.sectionIndex];
-    final tint = _sectionTints[_step.sectionIndex];
-    final hasAnswer = _answers.containsKey(question.id);
-    return Container(
-      key: Key('scenario_card_${question.id}'),
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0xFFE3EDF3)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF48697D).withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
+  Widget _sectionTitle(String text) {
+    final (icon, subtitle) = switch (text) {
+      'A. 생활' => (Icons.wb_sunny_outlined, '하루의 생활 리듬과 돌봄 시간을 살펴봐요'),
+      'B. 경제적 준비' => (
+        Icons.account_balance_wallet_outlined,
+        '꾸준히 감당할 수 있는 비용을 확인해요',
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '질문 ${(index + 1).toString().padLeft(2, '0')}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: accent,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 180),
-                child: Row(
-                  key: ValueKey(hasAnswer),
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      hasAnswer
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 15,
-                      color: hasAnswer ? accent : const Color(0xFFA3B2BC),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      hasAnswer ? '선택 완료' : '선택 전',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: hasAnswer ? accent : const Color(0xFF8A9DA9),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 17),
-          Text(
-            question.title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: const Color(0xFF263B4D),
-              fontWeight: FontWeight.w800,
-              height: 1.3,
-            ),
-          ),
-          const SizedBox(height: 13),
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF4F9FC),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE7F0F5)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: tint,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    color: accent,
-                    size: 17,
-                  ),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Text(
-                    question.prompt,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF526B7C),
-                      height: 1.55,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Text(
-                  '어떻게 하시겠어요?',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: const Color(0xFF324D60),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Text(
-                '하나 선택',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: const Color(0xFF8297A5),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          for (
-            var optionIndex = 0;
-            optionIndex < question.options.length;
-            optionIndex++
-          )
-            _optionTile(question, optionIndex),
-        ],
-      ),
-    );
-  }
-
-  Widget _optionTile(ScenarioQuestion question, int optionIndex) {
-    final selected = _answers[question.id] == optionIndex;
-    final labels = ['A', 'B', 'C'];
-    final accent = _sectionAccents[_step.sectionIndex];
-    final tint = _sectionTints[_step.sectionIndex];
+      _ => (Icons.favorite_border_rounded, '오래 함께하기 위한 책임과 계획을 살펴봐요'),
+    };
     return Padding(
-      padding: const EdgeInsets.only(top: 9),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: '선택지 ${labels[optionIndex]}. ${question.options[optionIndex]}',
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: Key('scenario_${question.id}_option_$optionIndex'),
-            borderRadius: BorderRadius.circular(17),
-            splashColor: accent.withValues(alpha: 0.08),
-            onTap: () => setState(() => _answers[question.id] = optionIndex),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 190),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-              decoration: BoxDecoration(
-                color: selected ? tint : const Color(0xFFFCFDFE),
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(
-                  color: selected ? accent.withValues(alpha: 0.72) : tint,
-                  width: selected ? 1.4 : 1,
-                ),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.09),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ]
-                    : const [],
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAF1E8),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: Colors.white,
+              child: Icon(icon, color: const Color(0xFF2F6F4E)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected ? accent : tint,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      labels[optionIndex],
-                      style: TextStyle(
-                        color: selected ? Colors.white : accent,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                      ),
+                  Text(
+                    text,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFF24352A),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      question.options[optionIndex],
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF344E5E),
-                        height: 1.45,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    transitionBuilder: (child, animation) =>
-                        ScaleTransition(scale: animation, child: child),
-                    child: Icon(
-                      selected
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      key: ValueKey(selected),
-                      color: selected ? accent : const Color(0xFFB4C1C9),
-                      size: 21,
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF5F6A60),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _QuestionStep {
-  const _QuestionStep(this.sectionIndex, this.questionIndex);
+  Widget _timeRow() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: _timeGroup(
+              '2. 외출 시각',
+              _leaveHour,
+              _leaveMinute,
+              (v) => _leaveHour = v,
+              (v) => _leaveMinute = v,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: _timeGroup(
+              '귀가 시각',
+              _returnHour,
+              _returnMinute,
+              (v) => _returnHour = v,
+              (v) => _returnMinute = v,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  final int sectionIndex;
-  final int questionIndex;
+  Widget _timeGroup(
+    String label,
+    int hour,
+    int minute,
+    ValueChanged<int> onHourChanged,
+    ValueChanged<int> onMinuteChanged,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 12, bottom: 4),
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        Row(
+          children: [
+            Expanded(child: _hourDrop(hour, onHourChanged)),
+            const SizedBox(width: 6),
+            Expanded(child: _minuteDrop(minute, onMinuteChanged)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _hourDrop(int value, ValueChanged<int> onChanged) {
+    return DropdownButtonFormField<int>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        border: OutlineInputBorder(),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      ),
+      iconSize: 18,
+      items: [
+        for (var h = 0; h < 24; h++)
+          DropdownMenuItem(value: h, child: Text('$h시')),
+      ],
+      onChanged: (v) {
+        if (v != null) setState(() => onChanged(v));
+      },
+    );
+  }
+
+  Widget _minuteDrop(int value, ValueChanged<int> onChanged) {
+    return DropdownButtonFormField<int>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        border: OutlineInputBorder(),
+        isDense: true,
+        contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      ),
+      iconSize: 18,
+      items: const [
+        DropdownMenuItem(value: 0, child: Text('00분')),
+        DropdownMenuItem(value: 30, child: Text('30분')),
+      ],
+      onChanged: (v) {
+        if (v != null) setState(() => onChanged(v));
+      },
+    );
+  }
+
+  Widget _drop<T>(
+    String label,
+    T value,
+    Map<T, String> items,
+    ValueChanged<T> onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: DropdownButtonFormField<T>(
+        initialValue: value,
+        decoration: InputDecoration(
+          labelText: label,
+          border: const OutlineInputBorder(),
+        ),
+        items: [
+          for (final entry in items.entries)
+            DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+        ],
+        onChanged: (selected) {
+          if (selected != null) setState(() => onChanged(selected));
+        },
+      ),
+    );
+  }
 }

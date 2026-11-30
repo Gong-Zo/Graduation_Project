@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../auth/auth_models.dart';
 import '../auth/auth_scope.dart';
 import 'adoption/adoption_info_page.dart';
+import 'diagnosis/diagnosis_intro_page.dart';
 import 'diagnosis/survey_intro_page.dart';
 import 'diagnosis_page.dart';
 import 'mypage/mypage.dart';
 import 'preparation/preparation_page.dart';
 import 'shared/app_page_route.dart';
 
-/// 슬현 홈 UI + 하민 로그인 권한. 자가점검·7일 기록은 회원만.
+/// 슬현 홈 UI. 자가진단은 장면만, 자가점검은 60문항 점수와 견종 추천.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -61,7 +62,7 @@ class HomePage extends StatelessWidget {
         await _openMemberFeature(
           context,
           feature: AppFeature.selfCheck,
-          page: const SurveyIntroPage(),
+          page: const DiagnosisIntroPage(),
         );
       case 2:
         await _openMemberFeature(
@@ -198,7 +199,7 @@ class HomePage extends StatelessWidget {
                   onTap: () => _openMemberFeature(
                     context,
                     feature: AppFeature.selfCheck,
-                    page: const SurveyIntroPage(),
+                    page: const DiagnosisIntroPage(),
                   ),
                 ),
                 const SizedBox(height: 26),
@@ -215,7 +216,7 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '여기다가 무슨말을 적을까',
+                      '진단은 장면, 점검은 견종 추천',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: const Color(0xFF71899A),
                       ),
@@ -233,11 +234,24 @@ class HomePage extends StatelessWidget {
                   children: [
                     _DashboardTile(
                       key: const Key('selfCheckTile'),
-                      icon: Icons.fact_check_outlined,
-                      title: '자가점검',
-                      description: '지금 나의 준비 상태를 확인해요.',
+                      icon: Icons.theater_comedy_outlined,
+                      title: '자가진단',
+                      description: '하루 장면으로 생활을 그려 봐요.',
                       background: const Color(0xFFE7F4FA),
                       iconColor: const Color(0xFF4B94BE),
+                      onTap: () => _openMemberFeature(
+                        context,
+                        feature: AppFeature.selfCheck,
+                        page: const DiagnosisIntroPage(),
+                      ),
+                    ),
+                    _DashboardTile(
+                      key: const Key('selfSurveyTile'),
+                      icon: Icons.fact_check_outlined,
+                      title: '자가점검',
+                      description: '60문항 점수로 견종을 추천받아요.',
+                      background: const Color(0xFFE8EFFB),
+                      iconColor: const Color(0xFF678BC5),
                       onTap: () => _openMemberFeature(
                         context,
                         feature: AppFeature.selfCheck,
@@ -353,7 +367,7 @@ class HomePage extends StatelessWidget {
           ),
           NavigationDestination(
             icon: Icon(Icons.fact_check_outlined),
-            label: '자가점검',
+            label: '자가진단',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
@@ -452,7 +466,7 @@ class _TodayHero extends StatelessWidget {
                       ),
                       const SizedBox(height: 11),
                       Text(
-                        '우리 집에 맞는\n반려 준비도 확인하기',
+                        '하루 장면으로\n생활을 그려 보기',
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: const Color(0xFF244B65),
                           fontWeight: FontWeight.w800,
@@ -461,7 +475,7 @@ class _TodayHero extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '나의 생활을 돌아보는 첫걸음',
+                        '점수는 내지 않는 자가진단',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: const Color(0xFF4C6F82),
                         ),
@@ -482,7 +496,7 @@ class _TodayHero extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '자가점검 시작',
+                              '자가진단 시작',
                               style: TextStyle(fontWeight: FontWeight.w700),
                             ),
                             SizedBox(width: 5),
