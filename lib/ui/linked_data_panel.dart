@@ -1,16 +1,28 @@
+/// Dogs API로 견종을 찾고, 준비도 점수와 별도로 맞는 점·안 맞는 점을 보여 준다.
 import 'package:flutter/material.dart';
 
+import '../data/breed_encyclopedia.dart';
 import '../data/breed_match.dart';
 import '../data/breed_names_ko.dart';
 import '../data/dog_breed.dart';
 import '../data/dogs_api_client.dart';
 import '../diagnosis/care_profile.dart';
+import 'preparation/breed_detail_sheet.dart';
 
+/// 공공데이터 유기동물 API는 호출하지 않는다. 견종 검색만 한다.
 class LinkedDataPanel extends StatefulWidget {
-  const LinkedDataPanel({super.key, required this.profile, this.dogsApi});
+  const LinkedDataPanel({
+    super.key,
+    required this.profile,
+    this.dogsApi,
+    this.openUrl,
+  });
 
   final CareProfile profile;
   final DogsApiClient? dogsApi;
+
+  /// 견종백과 유튜브 열기. 테스트에서 브라우저를 막는다.
+  final Future<bool> Function(Uri uri)? openUrl;
 
   @override
   State<LinkedDataPanel> createState() => _LinkedDataPanelState();
@@ -37,6 +49,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
     super.dispose();
   }
 
+  /// 생활 시간에 맞춘 energy부터 검색하고, 결과가 없으면 인접 energy를 시도한다.
   Future<void> _loadRecommendation() async {
     setState(() {
       _loadingBreeds = true;
@@ -112,7 +125,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
       children: [
         const SizedBox(height: 24),
         Card(
-          color: const Color(0xFFEAF1E8),
+          color: const Color(0xFFEAF5FB),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -126,7 +139,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                   children: [
                     const CircleAvatar(
                       backgroundColor: Colors.white,
-                      child: Icon(Icons.pets, color: Color(0xFF2F6F4E)),
+                      child: Icon(Icons.pets, color: Color(0xFF438FB8)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -160,8 +173,8 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                     onPressed: _loadingBreeds ? null : _searchByName,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      foregroundColor: const Color(0xFF2F6F4E),
-                      side: const BorderSide(color: Color(0xFF2F6F4E)),
+                      foregroundColor: const Color(0xFF438FB8),
+                      side: const BorderSide(color: Color(0xFF438FB8)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -187,7 +200,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
-                  const Icon(Icons.info_outline, color: Color(0xFF6D756B)),
+                  const Icon(Icons.info_outline, color: Color(0xFF718999)),
                   const SizedBox(width: 10),
                   Expanded(child: Text(_breedMessage!)),
                 ],
@@ -202,17 +215,43 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: Color(0xFFE8E6DE)),
+              side: const BorderSide(color: Color(0xFFE3ECF2)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    breedDisplayName(breed.name),
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  InkWell(
+                    onTap: () => showBreedDetailSheet(
+                      context: context,
+                      breed: breed,
+                      preference: _preference,
+                      openUrl: widget.openUrl,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            breedDisplayName(breed.name),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF3B82A8),
+                              decoration: TextDecoration.underline,
+                              decorationColor: const Color(0xFF3B82A8),
+                            ),
+                          ),
+                        ),
+                        if (encyclopediaCovers(breed.name))
+                          const Padding(
+                            padding: EdgeInsets.only(left: 6),
+                            child: Icon(
+                              Icons.ondemand_video_outlined,
+                              size: 20,
+                              color: Color(0xFF438FB8),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -232,7 +271,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                         ? '평가 기준과 대체로 맞습니다.'
                         : '맞는 점과 안 맞을 수 있는 점',
                     style: theme.textTheme.labelLarge?.copyWith(
-                      color: const Color(0xFF2F6F4E),
+                      color: const Color(0xFF438FB8),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -249,7 +288,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                                 : Icons.info_outline,
                             size: 18,
                             color: line.fits
-                                ? const Color(0xFF4F8460)
+                                ? const Color(0xFF5A9ABF)
                                 : const Color(0xFFB96835),
                           ),
                           const SizedBox(width: 8),
@@ -270,7 +309,7 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
     return Chip(
       label: Text(label),
       visualDensity: VisualDensity.compact,
-      backgroundColor: const Color(0xFFF7F5EF),
+      backgroundColor: const Color(0xFFF3F8FC),
       side: BorderSide.none,
     );
   }

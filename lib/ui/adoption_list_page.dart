@@ -1,8 +1,11 @@
+/// 유기동물 목록 UI. 키가 없으면 안내만 하고 빈 목록을 보여 준다.
 import 'package:flutter/material.dart';
 
 import '../data/abandonment_api_client.dart';
 import '../data/rescued_dog.dart';
 import 'adoption_detail_page.dart';
+import 'shared/app_page_route.dart';
+import 'shared/home_action_button.dart';
 
 class AdoptionListPage extends StatefulWidget {
   const AdoptionListPage({super.key, this.api});
@@ -54,6 +57,7 @@ class _AdoptionListPageState extends State<AdoptionListPage> {
             onPressed: _loading ? null : _loadDogs,
             icon: const Icon(Icons.refresh),
           ),
+          const HomeActionButton(),
         ],
       ),
       body: _loading
@@ -82,7 +86,7 @@ class _AdoptionListPageState extends State<AdoptionListPage> {
                   Text(
                     '최근 30일 내 등록된 보호동물이에요.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF5F6A60),
+                      color: const Color(0xFF5F7787),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -92,7 +96,7 @@ class _AdoptionListPageState extends State<AdoptionListPage> {
                       child: _DogCard(
                         dog: dog,
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          appPageRoute<void>(
                             builder: (_) => AdoptionDetailPage(dog: dog),
                           ),
                         ),
@@ -120,7 +124,7 @@ class _DogCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE8E6DE)),
+        side: const BorderSide(color: Color(0xFFE3ECF2)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -159,7 +163,7 @@ class _DogCard extends StatelessWidget {
                   Text(
                     dog.shelterName.isEmpty ? '보호소 정보 없음' : dog.shelterName,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF5F6A60),
+                      color: const Color(0xFF5F7787),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -168,7 +172,7 @@ class _DogCard extends StatelessWidget {
                     child: Text(
                       '상세 정보 보기  ›',
                       style: TextStyle(
-                        color: Color(0xFF2F6F4E),
+                        color: Color(0xFF438FB8),
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -205,9 +209,9 @@ class _DogImage extends StatelessWidget {
     return Container(
       height: height,
       width: double.infinity,
-      color: const Color(0xFFEAF1E8),
+      color: const Color(0xFFEAF5FB),
       alignment: Alignment.center,
-      child: const Icon(Icons.pets, size: 48, color: Color(0xFF2F6F4E)),
+      child: const Icon(Icons.pets, size: 48, color: Color(0xFF438FB8)),
     );
   }
 }
@@ -233,7 +237,7 @@ class _MessageView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: const Color(0xFF2F6F4E)),
+            Icon(icon, size: 48, color: const Color(0xFF438FB8)),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             if (actionLabel != null && onPressed != null) ...[

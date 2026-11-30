@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../shared/app_page_route.dart';
 import '../shared/feature_screen.dart';
 import '../survey_page.dart';
 
@@ -27,12 +28,12 @@ class SurveyIntroPage extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => Navigator.of(
             context,
-          ).push(MaterialPageRoute<void>(builder: (_) => const SurveyPage())),
+          ).push(appPageRoute<void>(builder: (_) => const SurveyPage())),
           icon: const Icon(Icons.arrow_forward),
           label: const Text('자가점검 시작하기'),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
-            backgroundColor: const Color(0xFF2F6F4E),
+            backgroundColor: const Color(0xFF438FB8),
           ),
         ),
       ],

@@ -1,3 +1,4 @@
+/// 첫 실행 안내 슬라이드. 시작하기/건너뛰면 온보딩 완료로 저장한다.
 import 'package:flutter/material.dart';
 
 import '../../auth/auth_scope.dart';
@@ -15,22 +16,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
       title: '반려견과의\n행복한 시작을 준비해요',
       description: '나의 생활환경과 양육 준비도를 점검하고,\n함께할 준비를 차근차근 해보세요.',
       icon: Icons.pets_rounded,
-      background: Color(0xFFFFF2D2),
-      accent: Color(0xFFB88C5B),
+      background: Color(0xFFE3F2F9),
+      accent: Color(0xFF6A9BB8),
     ),
     _OnboardingSlide(
       title: '나의 양육 준비도를\n체크해요',
       description: '생활, 경제, 주거, 책임 등\n여러 영역으로 현재 준비 상태를 확인할 수 있어요.',
       icon: Icons.checklist_rounded,
-      background: Color(0xFFEAF2D7),
-      accent: Color(0xFF5D925C),
+      background: Color(0xFFEAF5FB),
+      accent: Color(0xFF73A6C3),
     ),
     _OnboardingSlide(
       title: '맞춤 정보로\n더 든든하게!',
       description: '진단 결과에 맞는 교육 콘텐츠와\n입양 정보를 통해 더 현명한 반려 생활을 준비해요.',
       icon: Icons.home_rounded,
-      background: Color(0xFFE3F1E7),
-      accent: Color(0xFF4F8B62),
+      background: Color(0xFFE3F1F8),
+      accent: Color(0xFF5F9FC1),
     ),
   ];
 
@@ -67,7 +68,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final isLastPage = _currentPage == _slides.length - 1;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFEFC),
+      backgroundColor: const Color(0xFFFCFEFF),
       body: SafeArea(
         child: Column(
           children: [
@@ -80,7 +81,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   onPressed: auth.busy ? null : auth.completeOnboarding,
                   child: const Text(
                     '건너뛰기',
-                    style: TextStyle(color: Color(0xFF737A72)),
+                    style: TextStyle(color: Color(0xFF748A98)),
                   ),
                 ),
               ),
@@ -110,8 +111,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: index == _currentPage
-                                ? const Color(0xFF4F8B50)
-                                : const Color(0xFFE5E3DE),
+                                ? const Color(0xFF4F8BB2)
+                                : const Color(0xFFE4ECF2),
                           ),
                         ),
                     ],
@@ -204,7 +205,7 @@ class _OnboardingSlideView extends StatelessWidget {
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     height: 1.35,
-                    color: const Color(0xFF262824),
+                    color: const Color(0xFF283A48),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -213,7 +214,7 @@ class _OnboardingSlideView extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     height: 1.6,
-                    color: const Color(0xFF555A54),
+                    color: const Color(0xFF647785),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -263,7 +264,7 @@ class _OnboardingIllustration extends StatelessWidget {
             child: Icon(
               Icons.favorite,
               size: height * 0.12,
-              color: const Color(0xFFF3A18F),
+              color: const Color(0xFF8ABBD4),
             ),
           ),
           Positioned(
@@ -312,7 +313,7 @@ class _OnboardingButton extends StatelessWidget {
         onPressed: onPressed,
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(52),
-          backgroundColor: const Color(0xFF4F8B50),
+          backgroundColor: const Color(0xFF4F8BB2),
           shape: shape,
         ),
         child: Text(label),
@@ -322,8 +323,8 @@ class _OnboardingButton extends StatelessWidget {
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        backgroundColor: const Color(0xFFF7F5F1),
-        foregroundColor: const Color(0xFF555A54),
+        backgroundColor: const Color(0xFFF3F8FC),
+        foregroundColor: const Color(0xFF647785),
         side: BorderSide.none,
         shape: shape,
       ),

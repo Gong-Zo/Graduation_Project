@@ -1,4 +1,7 @@
+/// 양육 체크리스트. 체크 상태는 이 화면을 나가면 사라진다.
 import 'package:flutter/material.dart';
+
+import '../shared/home_action_button.dart';
 
 class CareChecklistPage extends StatefulWidget {
   const CareChecklistPage({super.key});
@@ -22,12 +25,15 @@ class _CareChecklistPageState extends State<CareChecklistPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('양육 체크리스트')),
+      appBar: AppBar(
+        title: const Text('양육 체크리스트'),
+        actions: const [HomeActionButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           Card(
-            color: const Color(0xFFEAF1E8),
+            color: const Color(0xFFEAF5FB),
             elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -55,7 +61,7 @@ class _CareChecklistPageState extends State<CareChecklistPage> {
           const SizedBox(height: 8),
           const Text(
             '체크 상태는 현재 화면에서만 유지됩니다. 저장 기능은 추후 연결할 수 있어요.',
-            style: TextStyle(color: Color(0xFF5F6A60)),
+            style: TextStyle(color: Color(0xFF5F7787)),
           ),
         ],
       ),

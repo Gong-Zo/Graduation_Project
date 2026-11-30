@@ -1,3 +1,4 @@
+/// 온보딩·가입·비회원 권한 화면 흐름.
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/auth/auth_controller.dart';
 import 'package:flutter_application_1/auth/auth_models.dart';
@@ -70,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('sessionLabel')), findsOneWidget);
-    expect(find.text('로그인 상태: 비회원'), findsOneWidget);
+    expect(find.text('비회원'), findsOneWidget);
     await tester.tap(find.byKey(const Key('selfCheckTile')));
     await tester.pumpAndSettle();
     expect(find.text('로그인이 필요합니다'), findsOneWidget);

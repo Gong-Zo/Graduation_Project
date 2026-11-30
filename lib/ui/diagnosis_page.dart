@@ -1,3 +1,4 @@
+/// 짧은 자가점검·7일 기록 화면. Gemini 안내는 점수를 설명만 한다.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,7 +9,9 @@ import '../diagnosis/guide/readiness_guide_service.dart';
 import '../diagnosis/readiness_engine.dart';
 import '../diagnosis/readiness_result.dart';
 import 'linked_data_panel.dart';
+import 'shared/home_action_button.dart';
 
+/// initialSection 1이면 7일 기록 탭부터 연다. 홈의 기록 비교가 이 값을 쓴다.
 class DiagnosisPage extends StatefulWidget {
   const DiagnosisPage({
     super.key,
@@ -76,6 +79,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
     _section = widget.initialSection.clamp(0, 1).toInt();
   }
 
+  /// ReadinessEngine으로 점수를 내고, 이어서 Gemini 설명을 요청한다.
   Future<void> _evaluate() async {
     final absence = int.tryParse(_absenceController.text.trim());
     final care = int.tryParse(_careController.text.trim());
@@ -129,6 +133,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
     await _loadGuide(result);
   }
 
+  /// 7일 기록을 같은 엔진에 붙인다. 종합 점수는 바뀌지 않는다.
   Future<void> _applyPractice() async {
     final profile = _profile;
     if (profile == null) {
@@ -161,6 +166,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
     });
   }
 
+  /// 키가 없거나 모델이 입양 가부를 말하면 FallbackGuide를 쓴다.
   Future<void> _loadGuide(ReadinessResult result) async {
     final guide = await (widget.guideService ?? ReadinessGuideService())
         .explain(result);
@@ -197,10 +203,11 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F5EF),
+      backgroundColor: const Color(0xFFF3F8FC),
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF7F5EF),
+        backgroundColor: const Color(0xFFF3F8FC),
         title: Text(_section == 0 ? '사전 자가점검' : '7일 기록 비교'),
+        actions: const [HomeActionButton()],
       ),
       body: _section == 0 ? _selfCheckBody() : _practiceBody(),
       bottomNavigationBar: NavigationBar(
@@ -330,7 +337,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
           onPressed: _loadingGuide ? null : _evaluate,
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
-            backgroundColor: const Color(0xFF2F6F4E),
+            backgroundColor: const Color(0xFF438FB8),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -368,7 +375,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFE8E6DE)),
+            side: const BorderSide(color: Color(0xFFE3ECF2)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -394,7 +401,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
           onPressed: _loadingPractice ? null : _applyPractice,
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
-            backgroundColor: const Color(0xFF2F6F4E),
+            backgroundColor: const Color(0xFF438FB8),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -408,7 +415,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFE8E6DE)),
+              side: const BorderSide(color: Color(0xFFE3ECF2)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -491,7 +498,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
   }) {
     final theme = Theme.of(context);
     return Card(
-      color: const Color(0xFFEAF1E8),
+      color: const Color(0xFFEAF5FB),
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
@@ -501,7 +508,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
           children: [
             CircleAvatar(
               backgroundColor: Colors.white,
-              child: Icon(icon, color: const Color(0xFF2F6F4E)),
+              child: Icon(icon, color: const Color(0xFF438FB8)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -512,7 +519,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
                     title,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF24352A),
+                      color: const Color(0xFF263B4D),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -520,7 +527,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
                     description,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       height: 1.45,
-                      color: const Color(0xFF5F6A60),
+                      color: const Color(0xFF5F7787),
                     ),
                   ),
                 ],
@@ -542,6 +549,11 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<T>(
         initialValue: value,
+        dropdownColor: const Color(0xFFFBFDFF),
+        focusColor: const Color(0xFFEAF5FB),
+        borderRadius: BorderRadius.circular(18),
+        elevation: 10,
+        menuMaxHeight: 340,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),
@@ -558,6 +570,7 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
   }
 }
 
+/// 엔진 점수와 안내 문구. fromModel이면 Gemini, 아니면 로컬 안내.
 class _ResultView extends StatelessWidget {
   const _ResultView({
     required this.result,
@@ -585,7 +598,7 @@ class _ResultView extends StatelessWidget {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: Color(0xFFE8E6DE)),
+            side: const BorderSide(color: Color(0xFFE3ECF2)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -598,7 +611,7 @@ class _ResultView extends StatelessWidget {
                     height: 132,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: const Color(0xFFEAF1E8),
+                      color: const Color(0xFFEAF5FB),
                       border: Border.all(color: primary, width: 5),
                     ),
                     child: Column(
@@ -608,7 +621,7 @@ class _ResultView extends StatelessWidget {
                           '${result.totalScore}',
                           style: theme.textTheme.headlineMedium?.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFF24352A),
+                            color: const Color(0xFF263B4D),
                           ),
                         ),
                         const Text('종합 점수'),
@@ -677,7 +690,7 @@ class _ResultView extends StatelessWidget {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: Color(0xFFE8E6DE)),
+              side: const BorderSide(color: Color(0xFFE3ECF2)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -700,7 +713,7 @@ class _ResultView extends StatelessWidget {
                   Text(
                     guide!.boundary,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFF5F6A60),
+                      color: const Color(0xFF5F7787),
                     ),
                   ),
                 ],
@@ -737,7 +750,7 @@ class _ResultView extends StatelessWidget {
                 value: value / 100,
                 minHeight: 9,
                 color: Theme.of(context).colorScheme.primary,
-                backgroundColor: const Color(0xFFE7E9E3),
+                backgroundColor: const Color(0xFFE5EFF4),
               ),
             ),
           ),

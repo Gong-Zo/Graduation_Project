@@ -1,4 +1,8 @@
+/// 슬현 기능 화면 공통 레이아웃. 제목·설명·메뉴 카드만 담는다.
 import 'package:flutter/material.dart';
+
+import 'app_page_route.dart';
+import 'home_action_button.dart';
 
 class FeatureScreen extends StatelessWidget {
   const FeatureScreen({
@@ -7,23 +11,28 @@ class FeatureScreen extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.children,
+    this.actions,
   });
 
   final String title;
   final String description;
   final IconData icon;
   final List<Widget> children;
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        actions: [...?actions, const HomeActionButton()],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           Card(
-            color: const Color(0xFFEAF1E8),
+            color: const Color(0xFFEAF5FB),
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
@@ -35,7 +44,7 @@ class FeatureScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     backgroundColor: Colors.white,
-                    child: Icon(icon, color: const Color(0xFF2F6F4E)),
+                    child: Icon(icon, color: const Color(0xFF438FB8)),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -77,13 +86,13 @@ class FeatureMenuCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE8E6DE)),
+        side: const BorderSide(color: Color(0xFFE3ECF2)),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFEDF3EB),
-          child: Icon(icon, color: const Color(0xFF2F6F4E)),
+          backgroundColor: const Color(0xFFEDF7FB),
+          child: Icon(icon, color: const Color(0xFF438FB8)),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Padding(
@@ -93,7 +102,7 @@ class FeatureMenuCard extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(
           context,
-        ).push(MaterialPageRoute<void>(builder: (_) => page)),
+        ).push(appPageRoute<void>(builder: (_) => page)),
       ),
     );
   }
@@ -118,14 +127,14 @@ class FeatureInfoCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE8E6DE)),
+        side: const BorderSide(color: Color(0xFFE3ECF2)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: const Color(0xFF2F6F4E)),
+            Icon(icon, color: const Color(0xFF438FB8)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

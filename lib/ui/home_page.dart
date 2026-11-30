@@ -7,11 +7,13 @@ import 'diagnosis/survey_intro_page.dart';
 import 'diagnosis_page.dart';
 import 'mypage/mypage.dart';
 import 'preparation/preparation_page.dart';
+import 'shared/app_page_route.dart';
 
 /// 슬현 홈 UI + 하민 로그인 권한. 자가점검·7일 기록은 회원만.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  /// 회원만 열고, 비회원이면 로그인 안내 후 로그아웃으로 로그인 화면으로 보낸다.
   Future<void> _openMemberFeature(
     BuildContext context, {
     required AppFeature feature,
@@ -21,7 +23,7 @@ class HomePage extends StatelessWidget {
     if (auth.canAccess(feature)) {
       await Navigator.of(
         context,
-      ).push(MaterialPageRoute<void>(builder: (_) => page));
+      ).push(appPageRoute<void>(builder: (_) => page));
       return;
     }
     if (!context.mounted) return;
@@ -50,6 +52,7 @@ class HomePage extends StatelessWidget {
     }
   }
 
+  /// 하단 탭. 자가점검·7일·마이페이지는 회원만, 입양 정보는 비회원도 연다.
   Future<void> _openTab(BuildContext context, int index) async {
     switch (index) {
       case 0:
@@ -67,9 +70,9 @@ class HomePage extends StatelessWidget {
           page: const DiagnosisPage(initialSection: 1),
         );
       case 3:
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const AdoptionInfoPage()),
-        );
+        await Navigator.of(
+          context,
+        ).push(appPageRoute<void>(builder: (_) => const AdoptionInfoPage()));
       case 4:
         await _openMemberFeature(
           context,
@@ -82,19 +85,43 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
     final auth = AuthScope.of(context);
     final session = auth.session!;
     final label = session.isGuest ? '비회원' : session.user!.email;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('펫비포'),
+        title: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE7F3FA),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.pets_rounded,
+                size: 19,
+                color: Color(0xFF488FB9),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              '펫비포',
+              style: TextStyle(
+                color: Color(0xFF263B4D),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
         actions: [
-          TextButton(
+          IconButton(
             key: const Key('logoutButton'),
+            tooltip: '로그아웃',
             onPressed: auth.busy ? null : auth.logout,
-            child: const Text('로그아웃'),
+            icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),
@@ -106,96 +133,94 @@ class HomePage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
-                Text(
-                  '안녕하세요!',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF24352A),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text.rich(
-                  TextSpan(
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF24352A),
-                    ),
-                    children: const [
-                      TextSpan(text: '반려견과 '),
-                      TextSpan(
-                        text: '함께 할 미래',
-                        style: TextStyle(color: Color(0xFF6A9E43)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '안녕하세요!',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF263B4D),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '반려견과 함께할 미래를 준비해요.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: const Color(0xFF657D8E),
+                            ),
+                          ),
+                        ],
                       ),
-                      TextSpan(text: '를 준비해요.'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '로그인 상태: $label',
-                  key: const Key('sessionLabel'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: const Color(0xFF737A72),
-                  ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFE0EBF2)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.circle,
+                            size: 7,
+                            color: Color(0xFF5B9EC5),
+                          ),
+                          const SizedBox(width: 6),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 132),
+                            child: Text(
+                              label,
+                              key: const Key('sessionLabel'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: const Color(0xFF5C7385),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 18),
-                Container(
-                  height: 142,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE7EFE5),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '준비된 반려인이\n행복한 반려 생활을 만들어요.',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            height: 1.45,
-                            fontWeight: FontWeight.bold,
-                            color: const Color(0xFF315B3F),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      SizedBox(
-                        width: 100,
-                        height: 100,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            const CircleAvatar(
-                              radius: 43,
-                              backgroundColor: Colors.white,
-                              child: Icon(
-                                Icons.pets_rounded,
-                                size: 48,
-                                color: Color(0xFF2F6F4E),
-                              ),
-                            ),
-                            Positioned(
-                              top: 1,
-                              right: 1,
-                              child: Icon(
-                                Icons.auto_awesome,
-                                color: primary.withValues(alpha: 0.45),
-                                size: 23,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                _TodayHero(
+                  onTap: () => _openMemberFeature(
+                    context,
+                    feature: AppFeature.selfCheck,
+                    page: const SurveyIntroPage(),
                   ),
                 ),
-                const SizedBox(height: 22),
-                Text(
-                  '나에게 필요한 준비',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF24352A),
-                  ),
+                const SizedBox(height: 26),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '나에게 필요한 준비',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF263B4D),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '여기다가 무슨말을 적을까',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: const Color(0xFF71899A),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 GridView.count(
@@ -211,7 +236,8 @@ class HomePage extends StatelessWidget {
                       icon: Icons.fact_check_outlined,
                       title: '자가점검',
                       description: '지금 나의 준비 상태를 확인해요.',
-                      background: const Color(0xFFEAF2E8),
+                      background: const Color(0xFFE7F4FA),
+                      iconColor: const Color(0xFF4B94BE),
                       onTap: () => _openMemberFeature(
                         context,
                         feature: AppFeature.selfCheck,
@@ -223,8 +249,8 @@ class HomePage extends StatelessWidget {
                       icon: Icons.calendar_month_outlined,
                       title: '7일 생활 점검',
                       description: '실제 생활을 기록해 비교해요.',
-                      background: const Color(0xFFFFF1E2),
-                      iconColor: const Color(0xFFB36B25),
+                      background: const Color(0xFFE8EFFB),
+                      iconColor: const Color(0xFF678BC5),
                       onTap: () => _openMemberFeature(
                         context,
                         feature: AppFeature.sevenDayTrial,
@@ -236,8 +262,8 @@ class HomePage extends StatelessWidget {
                       icon: Icons.menu_book_outlined,
                       title: '맞춤형 준비 지원',
                       description: '필요한 교육과 정보를 확인해요.',
-                      background: const Color(0xFFFFF1E2),
-                      iconColor: const Color(0xFFB36B25),
+                      background: const Color(0xFFEEF1FB),
+                      iconColor: const Color(0xFF728BC3),
                       onTap: () => _openMemberFeature(
                         context,
                         feature: AppFeature.personalizedSupport,
@@ -249,15 +275,65 @@ class HomePage extends StatelessWidget {
                       icon: Icons.location_on_outlined,
                       title: '입양 관련 정보',
                       description: '보호소와 입양 절차를 알아봐요.',
-                      background: const Color(0xFFFFF1E2),
-                      iconColor: const Color(0xFFB36B25),
+                      background: const Color(0xFFEAF5FB),
+                      iconColor: const Color(0xFF4C8EB7),
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
+                        appPageRoute<void>(
                           builder: (_) => const AdoptionInfoPage(),
                         ),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF7FC),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: const Color(0xFFDCEAF3)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDFF0F9),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.lightbulb_outline_rounded,
+                          size: 20,
+                          color: Color(0xFF4F84A7),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '오늘의 준비 TIP',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: const Color(0xFF477D9A),
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '함께 사는 가족과 먼저 이야기 나누면 준비가 더 든든해져요.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                height: 1.45,
+                                color: const Color(0xFF627B8B),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -267,7 +343,7 @@ class HomePage extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: 0,
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFEAF2E8),
+        indicatorColor: const Color(0xFFE7F3FA),
         onDestinationSelected: (index) => _openTab(context, index),
         destinations: const [
           NavigationDestination(
@@ -294,6 +370,185 @@ class HomePage extends StatelessWidget {
   }
 }
 
+class _TodayHero extends StatelessWidget {
+  const _TodayHero({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFBFE8F5), Color(0xFFC9D8F4)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF4B83A3).withValues(alpha: 0.20),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            right: -24,
+            top: -38,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.30),
+              ),
+            ),
+          ),
+          Positioned(
+            right: 24,
+            bottom: -48,
+            child: Container(
+              width: 112,
+              height: 112,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.48),
+                  width: 16,
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.60),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '오늘 시작할 수 있어요',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFF3F718C),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 11),
+                      Text(
+                        '우리 집에 맞는\n반려 준비도 확인하기',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: const Color(0xFF244B65),
+                          fontWeight: FontWeight.w800,
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '나의 생활을 돌아보는 첫걸음',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: const Color(0xFF4C6F82),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      FilledButton(
+                        onPressed: onTap,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF4C91BB),
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '자가점검 시작',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            SizedBox(width: 5),
+                            Icon(Icons.arrow_forward_rounded, size: 16),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  width: 78,
+                  height: 112,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.52),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.68),
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.pets_rounded,
+                          size: 42,
+                          color: Color(0xFF4F87AC),
+                        ),
+                      ),
+                      Positioned(
+                        top: 4,
+                        right: 0,
+                        child: Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 19,
+                          color: const Color(0xFF537FA8).withValues(alpha: 0.9),
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 10,
+                        left: 0,
+                        child: Icon(
+                          Icons.favorite_rounded,
+                          size: 16,
+                          color: const Color(
+                            0xFF638DB7,
+                          ).withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 홈 2x2 타일. 탭하면 회원 권한 검사를 거친다.
 class _DashboardTile extends StatelessWidget {
   const _DashboardTile({
     super.key,
@@ -302,7 +557,7 @@ class _DashboardTile extends StatelessWidget {
     required this.description,
     required this.background,
     required this.onTap,
-    this.iconColor = const Color(0xFF2F6F4E),
+    this.iconColor = const Color(0xFF488FB9),
   });
 
   final IconData icon;
@@ -321,7 +576,7 @@ class _DashboardTile extends StatelessWidget {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE8E6DE)),
+        side: const BorderSide(color: Color(0xFFE0EBF2)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -341,7 +596,7 @@ class _DashboardTile extends StatelessWidget {
                   const Spacer(),
                   const Icon(
                     Icons.chevron_right,
-                    color: Color(0xFF9AA098),
+                    color: Color(0xFF8AA0AF),
                     size: 20,
                   ),
                 ],
@@ -353,7 +608,7 @@ class _DashboardTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: const Color(0xFF24352A),
+                  color: const Color(0xFF263B4D),
                 ),
               ),
               const SizedBox(height: 5),
@@ -363,7 +618,7 @@ class _DashboardTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
                   height: 1.35,
-                  color: const Color(0xFF687168),
+                  color: const Color(0xFF657D8E),
                 ),
               ),
             ],

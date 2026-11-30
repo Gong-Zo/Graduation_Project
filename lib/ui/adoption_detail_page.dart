@@ -1,6 +1,9 @@
+/// 유기동물 한 건 상세. 저장 기능은 아직 없다.
 import 'package:flutter/material.dart';
 
 import '../data/rescued_dog.dart';
+import 'mypage/favorite_buttons.dart';
+import 'shared/home_action_button.dart';
 
 class AdoptionDetailPage extends StatelessWidget {
   const AdoptionDetailPage({super.key, required this.dog});
@@ -10,7 +13,13 @@ class AdoptionDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('보호동물 상세정보')),
+      appBar: AppBar(
+        title: const Text('보호동물 상세정보'),
+        actions: [
+          FavoriteDogButton(dog: dog),
+          const HomeActionButton(),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
@@ -19,12 +28,12 @@ class AdoptionDetailPage extends StatelessWidget {
             child: dog.imageUrl.isEmpty
                 ? Container(
                     height: 260,
-                    color: const Color(0xFFEAF1E8),
+                    color: const Color(0xFFEAF5FB),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.pets,
                       size: 56,
-                      color: Color(0xFF2F6F4E),
+                      color: Color(0xFF438FB8),
                     ),
                   )
                 : Image.network(
@@ -34,12 +43,12 @@ class AdoptionDetailPage extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
                       height: 260,
-                      color: const Color(0xFFEAF1E8),
+                      color: const Color(0xFFEAF5FB),
                       alignment: Alignment.center,
                       child: const Icon(
                         Icons.pets,
                         size: 56,
-                        color: Color(0xFF2F6F4E),
+                        color: Color(0xFF438FB8),
                       ),
                     ),
                   ),
@@ -64,7 +73,7 @@ class AdoptionDetailPage extends StatelessWidget {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: Color(0xFFE8E6DE)),
+              side: const BorderSide(color: Color(0xFFE3ECF2)),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -83,7 +92,7 @@ class AdoptionDetailPage extends StatelessWidget {
           const SizedBox(height: 12),
           const Text(
             '입양 절차와 현재 보호 상태는 방문 전 보호소에 문의해 확인해 주세요.',
-            style: TextStyle(color: Color(0xFF5F6A60), height: 1.4),
+            style: TextStyle(color: Color(0xFF5F7787), height: 1.4),
           ),
         ],
       ),
@@ -114,7 +123,7 @@ class _DetailRow extends StatelessWidget {
             width: 76,
             child: Text(
               label,
-              style: const TextStyle(color: Color(0xFF5F6A60)),
+              style: const TextStyle(color: Color(0xFF5F7787)),
             ),
           ),
           Expanded(child: Text(value.isEmpty ? '정보 없음' : value)),
