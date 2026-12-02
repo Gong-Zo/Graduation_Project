@@ -83,5 +83,7 @@ void main() {
     expect(find.textContaining('Neapolitan'), findsNothing);
     expect(find.textContaining('국내에서 흔히 키우는 견종만'), findsOneWidget);
     expect(find.byKey(const Key('nearbyRescuedDogsButton')), findsOneWidget);
+    expect(find.byKey(const Key('breedLiveArButton')), findsNothing);
+    expect(find.text('사진에 비춰 설명 듣기'), findsNothing);
   });
 }

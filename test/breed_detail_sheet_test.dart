@@ -119,7 +119,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('견종 사진 · Open Dog Registry'), findsOneWidget);
+    expect(
+      find.textContaining('견종 사진 · Open Dog Registry'),
+      findsOneWidget,
+    );
+    expect(find.text('이 사진에 비춰 설명 듣기'), findsOneWidget);
+    expect(find.text('카메라로 이 친구 만나기'), findsOneWidget);
     expect(
       find.byWidgetPredicate((w) => _isNetworkImage(w, 'maltese/studio.jpg')),
       findsWidgets,

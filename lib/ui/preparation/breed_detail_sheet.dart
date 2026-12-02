@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/abandonment_api_client.dart';
+import '../../data/breed_ar_target.dart';
 import '../../data/breed_encyclopedia.dart';
 import '../../data/breed_match.dart';
 import '../../data/breed_names_ko.dart';
@@ -12,6 +13,9 @@ import '../../data/open_dog_registry_client.dart';
 import '../../data/rescued_dog.dart';
 import '../adoption/nearby_rescued_dogs_page.dart';
 import '../adoption_detail_page.dart';
+import '../ar/breed_ar_photo_card.dart';
+import '../ar/breed_live_ar_page.dart';
+import '../ar/breed_photo_ar_page.dart';
 import '../shared/app_page_route.dart';
 import '../shared/network_dog_photo.dart';
 
@@ -109,6 +113,43 @@ class _BreedDetailSheetState extends State<BreedDetailSheet> {
     return const [];
   }
 
+  void _openPhotoAr() {
+    final photos = _breedPhotos;
+    if (photos.isEmpty) return;
+    final targets = breedArTargetsFrom(
+      breeds: [widget.breed.withImageLink(photos.first)],
+      preference: widget.preference,
+      extraPhotos: {widget.breed.name: photos},
+    );
+    Navigator.of(context).push(
+      appPageRoute<void>(
+        builder: (_) => BreedPhotoArPage(targets: targets),
+      ),
+    );
+  }
+
+  void _openLiveAr() {
+    final photos = _breedPhotos;
+    final targets = breedArTargetsFrom(
+      breeds: [
+        photos.isEmpty
+            ? widget.breed
+            : widget.breed.withImageLink(photos.first),
+      ],
+      preference: widget.preference,
+      extraPhotos: {widget.breed.name: photos},
+      requirePhoto: false,
+    );
+    Navigator.of(context).push(
+      appPageRoute<void>(
+        builder: (_) => BreedLiveArPage(
+          targets: targets,
+          initialId: widget.breed.name,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -134,6 +175,16 @@ class _BreedDetailSheetState extends State<BreedDetailSheet> {
                 style: theme.textTheme.bodySmall?.copyWith(height: 1.4),
               ),
               const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  key: const Key('breedDetailLiveArButton'),
+                  onPressed: _openLiveAr,
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: const Text('카메라로 이 친구 만나기'),
+                ),
+              ),
+              const SizedBox(height: 12),
               if (_loadingPhotos)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
@@ -153,18 +204,30 @@ class _BreedDetailSheetState extends State<BreedDetailSheet> {
                     scrollDirection: Axis.horizontal,
                     itemCount: _breedPhotos.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (context, index) => _NetworkPhoto(
-                      url: _breedPhotos[index],
+                    itemBuilder: (context, index) => BreedArPhotoCard(
+                      photoUrl: _breedPhotos[index],
+                      englishName: widget.breed.name,
                       width: 220,
                       height: 188,
+                      qrSize: 64,
                     ),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '견종 사진 · Open Dog Registry',
+                  '견종 사진 · Open Dog Registry · 모서리 QR을 비추면 설명이 나와요',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: const Color(0xFF5F7787),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: const Key('breedDetailPhotoArButton'),
+                    onPressed: _openPhotoAr,
+                    icon: const Icon(Icons.view_in_ar_outlined),
+                    label: const Text('이 사진에 비춰 설명 듣기'),
                   ),
                 ),
                 if (_registryBreed != null &&
