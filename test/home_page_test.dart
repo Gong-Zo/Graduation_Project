@@ -39,6 +39,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
+    final destinations = tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .destinations
+        .whereType<NavigationDestination>()
+        .map((destination) => destination.label);
+    expect(destinations, contains('보호동물 만나기'));
+    expect(destinations, isNot(contains('자가진단')));
     expect(find.byKey(const Key('selfCheckTile')), findsOneWidget);
     expect(find.byKey(const Key('sevenDayTile')), findsOneWidget);
     expect(find.byKey(const Key('preparationTile')), findsOneWidget);

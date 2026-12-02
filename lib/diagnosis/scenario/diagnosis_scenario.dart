@@ -22,6 +22,7 @@ class DiagnosisScene {
     required this.story,
     required this.prompt,
     required this.choices,
+    this.section = '생활',
   });
 
   final String id;
@@ -29,6 +30,7 @@ class DiagnosisScene {
   final String story;
   final String prompt;
   final List<ScenarioChoice> choices;
+  final String section;
 }
 
 /// 첫 예시 장면: 평일 퇴근 후 빈 집. 이후 장면은 같은 형식으로 붙이면 된다.

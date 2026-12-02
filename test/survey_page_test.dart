@@ -25,26 +25,34 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SurveyPage()));
 
     expect(find.text('반려견 맞이를 위한\n준비도 자가점검'), findsOneWidget);
-    expect(find.text('1. 평일 혼자 두는 시간'), findsNothing);
+    expect(find.text('1. 평일에는 반려견을 혼자 몇 시간 두게 되나요?'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('자가점검 시작하기'), 300);
     await tester.tap(find.text('자가점검 시작하기'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1. 평일 혼자 두는 시간'), findsOneWidget);
+    expect(find.text('1. 평일에는 반려견을 혼자 몇 시간 두게 되나요?'), findsOneWidget);
     expect(find.text('자가점검 시작하기'), findsNothing);
     expect(find.text('예상치 못한 야근'), findsNothing);
 
     await tester.tap(find.widgetWithText(FilledButton, '다음'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1. 기본 양육비 지속 감당'), findsOneWidget);
-    expect(find.text('1. 평일 혼자 두는 시간'), findsNothing);
+    expect(find.text('1. 반려견의 기본 양육비를 꾸준히 감당할 수 있나요?'), findsOneWidget);
+    expect(find.text('1. 평일에는 반려견을 혼자 몇 시간 두게 되나요?'), findsNothing);
 
     await tester.tap(find.widgetWithText(OutlinedButton, '이전'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1. 평일 혼자 두는 시간'), findsOneWidget);
+    expect(find.text('1. 평일에는 반려견을 혼자 몇 시간 두게 되나요?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, '다음'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '다음'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('10. 이사하거나 취업한 뒤에도 계속 돌볼 계획인가요?'), findsOneWidget);
+    expect(find.text('11. 가까운 응급 동물병원의 위치를 알고 있나요?'), findsOneWidget);
   });
 
   testWidgets('좁은 화면에서도 시각 선택칸이 오버플로되지 않는다', (tester) async {
@@ -57,6 +65,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('고정 탐색 버튼과 드롭다운 선택이 화면에서 바로 동작한다', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(const MaterialApp(home: SurveyPage()));
+
+    await tester.ensureVisible(find.text('자가점검 시작하기'));
+    await tester.tap(find.text('자가점검 시작하기'));
+    await tester.pumpAndSettle();
+
+    final nextButton = find.widgetWithText(FilledButton, '다음');
+    expect(nextButton, findsOneWidget);
+    expect(tester.getRect(nextButton).bottom, lessThan(900));
+
+    await tester.tap(find.text('4~5시간'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5시간 이상').last);
+    await tester.pumpAndSettle();
+    expect(find.text('5시간 이상'), findsOneWidget);
   });
 
   testWidgets('홈 확인 팝업은 문항 시작 후에만 나타난다', (tester) async {
@@ -99,7 +127,7 @@ void main() {
 
     await tester.tap(find.text('아니요'));
     await tester.pumpAndSettle();
-    expect(find.text('1. 평일 혼자 두는 시간'), findsOneWidget);
+    expect(find.text('1. 평일에는 반려견을 혼자 몇 시간 두게 되나요?'), findsOneWidget);
   });
 
   testWidgets('결과에서 종합 점수를 보고 견종 추천으로 간다', (tester) async {
@@ -151,10 +179,16 @@ void main() {
     await tester.scrollUntilVisible(find.text('자가점검 시작하기'), 300);
     await tester.tap(find.text('자가점검 시작하기'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.widgetWithText(FilledButton, '다음'), 400);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, '다음'),
+      400,
+    );
     await tester.tap(find.widgetWithText(FilledButton, '다음'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.widgetWithText(FilledButton, '다음'), 400);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, '다음'),
+      400,
+    );
     await tester.tap(find.widgetWithText(FilledButton, '다음'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(

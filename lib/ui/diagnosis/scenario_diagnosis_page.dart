@@ -10,6 +10,8 @@ import '../../diagnosis/scenario/diagnosis_scenes.dart';
 import '../shared/home_action_button.dart';
 import 'diagnosis_feedback_page.dart';
 
+const _sectionNames = ['생활', '경제', '돌봄 책임'];
+
 /// 회원 전용 시나리오 진단 화면. 채점·입양 허가 문구를 넣지 않는다.
 class ScenarioDiagnosisPage extends StatefulWidget {
   /// scene은 예전 const 생성자와 핫 리로드 호환용. 비우면 scenes 또는 기본 목록을 쓴다.
@@ -117,10 +119,11 @@ class _ScenarioDiagnosisPageState extends State<ScenarioDiagnosisPage> {
       appBar: AppBar(
         title: const Text('자가진단'),
         backgroundColor: const Color(0xFFF3F8FC),
-        actions: const [HomeActionButton()],
+        actions: const [HomeActionButton(confirmBeforeLeaving: true)],
       ),
       body: Column(
         children: [
+          _sectionProgress(theme, scene.section),
           LinearProgressIndicator(
             value: progress,
             minHeight: 4,
@@ -287,6 +290,50 @@ class _ScenarioDiagnosisPageState extends State<ScenarioDiagnosisPage> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionProgress(ThemeData theme, String currentSection) {
+    final currentIndex = _sectionNames.indexOf(currentSection);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+      child: Row(
+        children: [
+          for (var index = 0; index < _sectionNames.length; index++)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  right: index == _sectionNames.length - 1 ? 0 : 6,
+                ),
+                child: Column(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        minHeight: 6,
+                        value: index <= currentIndex ? 1 : 0,
+                        backgroundColor: const Color(0xFFE3ECF2),
+                        color: const Color(0xFF438FB8),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _sectionNames[index],
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: index == currentIndex
+                            ? const Color(0xFF438FB8)
+                            : const Color(0xFF7A8790),
+                        fontWeight: index == currentIndex
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
