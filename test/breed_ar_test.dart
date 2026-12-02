@@ -1,5 +1,6 @@
 /// 견종 추천 사진을 AR 마커로 쓰는 페이로드·소개·화면 진입.
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/data/breed_ar_hash.dart';
 import 'package:flutter_application_1/data/breed_ar_target.dart';
 import 'package:flutter_application_1/data/breed_match.dart';
 import 'package:flutter_application_1/data/dog_breed.dart';
@@ -19,6 +20,23 @@ const _maltese = DogBreed(
 );
 
 void main() {
+  test('사진 지문으로 견종을 가린다', () {
+    final lightThenDark = List<int>.generate(72, (i) => i % 9 < 4 ? 40 : 200);
+    final similar = List<int>.generate(72, (i) => i % 9 < 4 ? 50 : 180);
+    final other = List<int>.generate(72, (i) => i % 9 < 4 ? 200 : 40);
+    final a = breedArDHashFromGray(lightThenDark);
+    final b = breedArDHashFromGray(similar);
+    final c = breedArDHashFromGray(other);
+    expect(breedArHamming(a, b), lessThan(8));
+    expect(
+      matchBreedArFingerprint(a, [
+        BreedArFingerprint(id: 'Maltese', bits: b),
+        BreedArFingerprint(id: 'Poodle', bits: c),
+      ]),
+      'Maltese',
+    );
+  });
+
   test('QR 페이로드에서 견종 이름을 읽는다', () {
     expect(breedArQrPayload('Maltese'), 'PB1:Maltese');
     expect(parseBreedArQrPayload('PB1:Maltese'), 'Maltese');
@@ -93,7 +111,8 @@ void main() {
     await tester.pump();
     expect(find.textContaining('안녕, 나는 말티즈야'), findsOneWidget);
     await tester.tap(find.byKey(const Key('openLiveArFromPhoto')));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('카메라로 만나기'), findsWidgets);
   });
 

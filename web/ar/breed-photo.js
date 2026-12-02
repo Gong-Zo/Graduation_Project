@@ -1,4 +1,4 @@
-// 추천 견종 사진(QR + 사진 지문)을 후면 카메라로 찾아 부모창에 알린다.
+// 추천 견종 사진을 QR 없이 지문으로 찾는다. 마사회 입간판처럼 그림을 비춘다.
 const CHANNEL = 'petbefore-breed-ar';
 const video = document.querySelector('#camera');
 const work = document.querySelector('#work');
@@ -88,10 +88,16 @@ function matchQr(text) {
 
 function matchHash() {
   if (!hashes.length) return '';
+  const w = work.width;
+  const h = work.height;
+  const x = Math.floor(w * 0.18);
+  const y = Math.floor(h * 0.18);
+  const cw = Math.max(2, Math.floor(w * 0.64));
+  const ch = Math.max(2, Math.floor(h * 0.64));
   const bits = dHashFromImageData(
-    ctx.getImageData(0, 0, work.width, work.height).data,
-    work.width,
-    work.height,
+    ctx.getImageData(x, y, cw, ch).data,
+    cw,
+    ch,
   );
   let best = '';
   let bestDist = 65;
@@ -125,7 +131,7 @@ function tick() {
   requestAnimationFrame(tick);
   if (!video.videoWidth) return;
   frame += 1;
-  // 매 프레임 QR, 몇 프레임에 한 번 지문. 부하는 휴대폰 기준으로 맞춘다.
+  // 그림 지문을 먼저 보고, 있으면 QR은 보조로만 쓴다.
   work.width = 320;
   work.height = 240;
   ctx.save();
@@ -133,15 +139,15 @@ function tick() {
   ctx.scale(-1, 1);
   ctx.drawImage(video, 0, 0, work.width, work.height);
   ctx.restore();
-  const pixels = ctx.getImageData(0, 0, work.width, work.height);
   let id = '';
-  if (window.jsQR) {
+  if (frame % 4 === 0) id = matchHash();
+  if (!id && window.jsQR) {
+    const pixels = ctx.getImageData(0, 0, work.width, work.height);
     const qr = window.jsQR(pixels.data, pixels.width, pixels.height, {
       inversionAttempts: 'dontInvert',
     });
     if (qr?.data) id = matchQr(qr.data);
   }
-  if (!id && frame % 4 === 0) id = matchHash();
   const now = performance.now();
   if (id) {
     lostAt = 0;

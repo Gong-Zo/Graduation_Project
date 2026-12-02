@@ -13,7 +13,6 @@ import '../../data/open_dog_registry_client.dart';
 import '../../data/rescued_dog.dart';
 import '../adoption/nearby_rescued_dogs_page.dart';
 import '../adoption_detail_page.dart';
-import '../ar/breed_ar_photo_card.dart';
 import '../ar/breed_live_ar_page.dart';
 import '../ar/breed_photo_ar_page.dart';
 import '../shared/app_page_route.dart';
@@ -204,18 +203,16 @@ class _BreedDetailSheetState extends State<BreedDetailSheet> {
                     scrollDirection: Axis.horizontal,
                     itemCount: _breedPhotos.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (context, index) => BreedArPhotoCard(
-                      photoUrl: _breedPhotos[index],
-                      englishName: widget.breed.name,
+                    itemBuilder: (context, index) => _NetworkPhoto(
+                      url: _breedPhotos[index],
                       width: 220,
                       height: 188,
-                      qrSize: 64,
                     ),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '견종 사진 · Open Dog Registry · 모서리 QR을 비추면 설명이 나와요',
+                  '견종 사진 · Open Dog Registry · 이 사진을 비추면 설명을 들을 수 있어요',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: const Color(0xFF5F7787),
                   ),

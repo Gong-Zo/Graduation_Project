@@ -37,7 +37,7 @@ class _BreedPhotoArPageState extends State<BreedPhotoArPage> {
         _message = '';
       } else if (type == 'lost') {
         _foundId = null;
-        _message = '입간판처럼 추천 사진(QR 포함)을 다시 담아 주세요.';
+        _message = '입간판처럼 추천 사진을 화면 가운데에 다시 담아 주세요.';
       } else if (type == 'scanning') {
         _message = '추천 화면의 견종 사진을 비춰 주세요.';
       } else if (type == 'preparing') {
@@ -55,7 +55,7 @@ class _BreedPhotoArPageState extends State<BreedPhotoArPage> {
       'NotFoundError' => '카메라가 있는 휴대폰에서 열어 주세요.',
       'NotReadableError' => '다른 앱이 카메라를 쓰는 중인지 확인해 주세요.',
       'NoTargets' => '비출 추천 사진이 없습니다.',
-      _ => '카메라를 켜지 못했어요. HTTPS 주소와 권한을 확인해 주세요.',
+      _ => '카메라를 켜지 못했어요. 앱 설정에서 카메라 권한을 확인해 주세요.',
     };
   }
 
@@ -82,8 +82,8 @@ class _BreedPhotoArPageState extends State<BreedPhotoArPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
-              '추천에 뜬 사진을 다른 화면이나 출력물에 두고 비추면 됩니다. 같은 폰 화면은 카메라가 못 봅니다. '
-              '모서리 QR이 함께 보이면 더 잘 찾습니다. 자기 폰을 찍기 어려우면 카메라로 만나기를 쓰세요.',
+              '추천에 뜬 견종 사진을 다른 화면이나 출력물에 두고 비추면 됩니다. QR은 필요 없습니다. '
+              '같은 폰 화면은 카메라가 못 봅니다. 바로 보고 싶으면 카메라로 만나기를 쓰세요.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: const Color(0xFFD5E4EE),
                 height: 1.4,

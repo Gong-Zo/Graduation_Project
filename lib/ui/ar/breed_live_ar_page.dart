@@ -58,7 +58,7 @@ class _BreedLiveArPageState extends State<BreedLiveArPage> {
         '카메라 권한을 허용한 뒤 다시 열어 주세요.',
       'NotFoundError' => '카메라가 있는 휴대폰에서 열어 주세요.',
       'NoTargets' => '만날 추천 견종이 없습니다.',
-      _ => '카메라를 켜지 못했어요. HTTPS 주소와 권한을 확인해 주세요.',
+      _ => '카메라를 켜지 못했어요. 앱 설정에서 카메라 권한을 확인해 주세요.',
     };
   }
 
