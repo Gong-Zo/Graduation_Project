@@ -67,6 +67,10 @@ class MemberLibrary {
     this.savedContent = const [],
     this.favoriteDogs = const [],
     this.favoriteShelters = const [],
+    this.homeSidoCode = '',
+    this.homeSidoName = '',
+    this.homeSigunguCode = '',
+    this.homeSigunguName = '',
   });
 
   final String displayName;
@@ -76,6 +80,15 @@ class MemberLibrary {
   final List<RescuedDog> favoriteDogs;
   final List<FavoriteShelter> favoriteShelters;
 
+  /// 보호동물 ‘집 근처’ 필터에 쓰는 공공데이터 시도·시군구.
+  final String homeSidoCode;
+  final String homeSidoName;
+  final String homeSigunguCode;
+  final String homeSigunguName;
+
+  bool get hasHomeRegion =>
+      homeSidoCode.isNotEmpty || homeSigunguCode.isNotEmpty;
+
   MemberLibrary copyWith({
     String? displayName,
     bool? notificationsEnabled,
@@ -83,6 +96,10 @@ class MemberLibrary {
     List<SavedContentItem>? savedContent,
     List<RescuedDog>? favoriteDogs,
     List<FavoriteShelter>? favoriteShelters,
+    String? homeSidoCode,
+    String? homeSidoName,
+    String? homeSigunguCode,
+    String? homeSigunguName,
   }) {
     return MemberLibrary(
       displayName: displayName ?? this.displayName,
@@ -91,6 +108,10 @@ class MemberLibrary {
       savedContent: savedContent ?? this.savedContent,
       favoriteDogs: favoriteDogs ?? this.favoriteDogs,
       favoriteShelters: favoriteShelters ?? this.favoriteShelters,
+      homeSidoCode: homeSidoCode ?? this.homeSidoCode,
+      homeSidoName: homeSidoName ?? this.homeSidoName,
+      homeSigunguCode: homeSigunguCode ?? this.homeSigunguCode,
+      homeSigunguName: homeSigunguName ?? this.homeSigunguName,
     );
   }
 
@@ -103,6 +124,10 @@ class MemberLibrary {
     'favoriteShelters': [
       for (final shelter in favoriteShelters) shelter.toJson(),
     ],
+    'homeSidoCode': homeSidoCode,
+    'homeSidoName': homeSidoName,
+    'homeSigunguCode': homeSigunguCode,
+    'homeSigunguName': homeSigunguName,
   };
 
   factory MemberLibrary.fromJson(Map<String, Object?> json) {
@@ -124,6 +149,10 @@ class MemberLibrary {
           if (item is Map)
             FavoriteShelter.fromJson(Map<String, Object?>.from(item)),
       ],
+      homeSidoCode: json['homeSidoCode'] as String? ?? '',
+      homeSidoName: json['homeSidoName'] as String? ?? '',
+      homeSigunguCode: json['homeSigunguCode'] as String? ?? '',
+      homeSigunguName: json['homeSigunguName'] as String? ?? '',
     );
   }
 }

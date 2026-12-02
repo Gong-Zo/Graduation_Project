@@ -30,7 +30,7 @@ class SurveyIntroPage extends StatelessWidget {
         const FeatureInfoCard(
           title: '자가진단과 다릅니다',
           description:
-              '자가진단은 한 장면을 그려 보는 연습이고, 점수도 견종 추천도 하지 않습니다. '
+              '자가진단은 장면으로 피드백과 견종을 보고, 점수는 화면에 두지 않습니다. '
               '점검은 예전 60문항 그대로입니다.',
           icon: Icons.theater_comedy_outlined,
         ),

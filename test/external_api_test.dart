@@ -115,6 +115,7 @@ void main() {
     expect(many.single.breedName, '믹스견');
     expect(many.single.sexLabel, '수컷');
     expect(many.single.shelterAddress, '서울시');
+    expect(many.single.imageUrl, 'https://example.com/a.jpg');
 
     final one = parseRescuedDogs(
       jsonEncode({
@@ -130,6 +131,36 @@ void main() {
     );
     expect(one.single.breedName, '푸들');
     expect(one.single.sexLabel, '암컷');
+  });
+
+  test('보호동물 사진은 HTTP 다운로드 주소를 HTTPS 파일로 바꾼다', () {
+    expect(
+      normalizeShelterPhotoUrl(
+        'http://openapi.animal.go.kr/openapi/service/rest/fileDownloadSrvc/files/shelter/2026/12/a.jpg',
+      ),
+      'https://www.animal.go.kr/files/shelter/2026/12/a.jpg',
+    );
+    final dogs = parseRescuedDogs(
+      jsonEncode({
+        'response': {
+          'header': {'resultCode': '00'},
+          'body': {
+            'items': {
+              'item': {
+                'noticeNo': 'C-1',
+                'kindNm': '말티즈',
+                'popfile':
+                    'http://www.animal.go.kr/files/shelter/2026/12/b.jpg',
+              },
+            },
+          },
+        },
+      }),
+    );
+    expect(
+      dogs.single.imageUrl,
+      'https://www.animal.go.kr/files/shelter/2026/12/b.jpg',
+    );
   });
 
   test('한국어 견종 이름은 영어 검색어로 바꾼다', () {

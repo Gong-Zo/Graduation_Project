@@ -1,4 +1,4 @@
-/// 자가진단 시작 안내. 점수를 내지 않고 점검·견종 추천과 섞지 않는다.
+/// 자가진단 시작 안내. 점수는 숨기고, 끝나면 피드백과 견종 추천으로 이어진다.
 import 'package:flutter/material.dart';
 
 import '../shared/app_page_route.dart';
@@ -20,7 +20,8 @@ class DiagnosisIntroPage extends StatelessWidget {
           title: '장면 속으로 들어가 고릅니다',
           description:
               '문항처럼 “몇 시간인가요?”만 묻지 않고, 평일 저녁 같은 하루를 이야기로 보여 줍니다. '
-              '고른 뒤에 준비해 볼 점만 안내하며, 점수는 매기지 않습니다.',
+              '고른 뒤 생각해 볼 점을 보고 다음 장면으로 이어집니다. '
+              '끝나면 피드백과 견종 추천이 나옵니다. 점수는 화면에 두지 않습니다.',
         ),
         const FeatureInfoCard(
           title: '입양 허가·거부가 아닙니다',
@@ -29,9 +30,9 @@ class DiagnosisIntroPage extends StatelessWidget {
           icon: Icons.front_hand_outlined,
         ),
         const FeatureInfoCard(
-          title: '견종 추천은 자가점검에서',
+          title: '끝나면 피드백과 견종 추천',
           description:
-              '진단은 장면을 그려 보는 곳입니다. 점수와 견종 추천은 홈의 자가점검에서 확인할 수 있습니다.',
+              '장면 선택으로 생활 안내와 국내 동반견 추천이 이어집니다. 점수는 보여 주지 않습니다.',
           icon: Icons.pets_outlined,
         ),
         const SizedBox(height: 12),

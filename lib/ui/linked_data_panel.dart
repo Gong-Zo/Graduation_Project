@@ -1,23 +1,30 @@
-/// Dogs API로 견종을 찾고, 준비도 점수와 별도로 맞는 점·안 맞는 점을 보여 준다.
+/// Dogs API로 견종을 찾고, 상세에서 Open Dog Registry·보호동물 사진을 연다.
 import 'package:flutter/material.dart';
 
+import '../data/abandonment_api_client.dart';
 import '../data/breed_encyclopedia.dart';
 import '../data/breed_match.dart';
 import '../data/breed_names_ko.dart';
 import '../data/dog_breed.dart';
 import '../data/dogs_api_client.dart';
 import '../data/korea_companion_breeds.dart';
+import '../data/open_dog_registry_client.dart';
 import '../diagnosis/care_profile.dart';
 import '../diagnosis/survey/survey_scorer.dart';
+import 'adoption/nearby_rescued_dogs_page.dart';
 import 'preparation/breed_detail_sheet.dart';
+import 'shared/app_page_route.dart';
+import 'shared/network_dog_photo.dart';
 
-/// 공공데이터 유기동물 API는 호출하지 않는다. 견종 검색만 한다.
+/// 추천 목록은 Dogs API, 사진은 레지스트리와 유기동물 공고에서 가져온다.
 class LinkedDataPanel extends StatefulWidget {
   const LinkedDataPanel({
     super.key,
     required this.profile,
     this.score,
     this.dogsApi,
+    this.registry,
+    this.abandonmentApi,
     this.openUrl,
   });
 
@@ -26,6 +33,8 @@ class LinkedDataPanel extends StatefulWidget {
   /// 있으면 점검 점수로 견종을 고른다. 화면에는 점수를 쓰지 않는다.
   final SurveyScore? score;
   final DogsApiClient? dogsApi;
+  final OpenDogRegistryClient? registry;
+  final AbandonmentApiClient? abandonmentApi;
 
   /// 견종백과 유튜브 열기. 테스트에서 브라우저를 막는다.
   final Future<bool> Function(Uri uri)? openUrl;
@@ -88,7 +97,10 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
         }
       }
       if (!mounted) return;
-      final ranked = rankBreeds(byName.values.toList(), _preference);
+      final ranked = await _withRegistryPhotos(
+        rankBreeds(byName.values.toList(), _preference),
+      );
+      if (!mounted) return;
       setState(() {
         _breeds = ranked;
         _breedMessage = ranked.isEmpty
@@ -101,6 +113,35 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
     } finally {
       if (mounted) setState(() => _loadingBreeds = false);
     }
+  }
+
+  /// 목록 썸네일은 레지스트리 스튜디오 사진을 우선한다.
+  Future<List<DogBreed>> _withRegistryPhotos(List<DogBreed> breeds) async {
+    if (breeds.isEmpty) return breeds;
+    try {
+      final registry = widget.registry ?? OpenDogRegistryClient();
+      return [
+        for (final breed in breeds)
+          breed.withImageLink(
+            breed.imageLink.isNotEmpty
+                ? breed.imageLink
+                : await registry.primaryPhotoFor(breed.name),
+          ),
+      ];
+    } catch (_) {
+      return breeds;
+    }
+  }
+
+  void _openDetail(DogBreed breed) {
+    showBreedDetailSheet(
+      context: context,
+      breed: breed,
+      preference: _preference,
+      openUrl: widget.openUrl,
+      registry: widget.registry,
+      abandonmentApi: widget.abandonmentApi,
+    );
   }
 
   Future<void> _searchByName() async {
@@ -131,7 +172,10 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
         }
       }
       if (!mounted) return;
-      final ranked = rankBreeds(found.values.toList(), _preference);
+      final ranked = await _withRegistryPhotos(
+        rankBreeds(found.values.toList(), _preference),
+      );
+      if (!mounted) return;
       setState(() {
         _breeds = ranked;
         _breedMessage = ranked.isEmpty ? '조건에 맞는 견종이 없습니다.' : null;
@@ -244,6 +288,31 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
             ),
           ),
         ],
+        if (_breeds.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            key: const Key('nearbyRescuedDogsButton'),
+            onPressed: () => Navigator.of(context).push(
+              appPageRoute<void>(
+                builder: (_) => NearbyRescuedDogsPage(
+                  englishNames: [for (final breed in _breeds) breed.name],
+                  api: widget.abandonmentApi,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.location_on_outlined),
+            label: const Text('이 견종 보호동물 · 집 근처'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              backgroundColor: const Color(0xFF438FB8),
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            '추천 견종과 같은 보호동물을 전국 또는 사는 시·군·구에서 볼 수 있습니다.',
+            style: TextStyle(color: Color(0xFF5F7787), height: 1.4),
+          ),
+        ],
         for (final breed in _breeds) ...[
           const SizedBox(height: 12),
           Card(
@@ -259,14 +328,18 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InkWell(
-                    onTap: () => showBreedDetailSheet(
-                      context: context,
-                      breed: breed,
-                      preference: _preference,
-                      openUrl: widget.openUrl,
-                    ),
+                    onTap: () => _openDetail(breed),
                     child: Row(
                       children: [
+                        if (breed.imageLink.isNotEmpty) ...[
+                          NetworkDogPhoto(
+                            url: breed.imageLink,
+                            width: 72,
+                            height: 72,
+                            borderRadius: 10,
+                          ),
+                          const SizedBox(width: 12),
+                        ],
                         Expanded(
                           child: Text(
                             breedDisplayName(breed.name),
@@ -288,6 +361,13 @@ class _LinkedDataPanelState extends State<LinkedDataPanel> {
                             ),
                           ),
                       ],
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => _openDetail(breed),
+                      child: const Text('상세정보'),
                     ),
                   ),
                   const SizedBox(height: 8),

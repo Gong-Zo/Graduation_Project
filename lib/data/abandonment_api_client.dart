@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../diagnosis/guide/local_api_key.dart';
 import '../diagnosis/guide/local_key_file.dart';
 import 'animal_shelter.dart';
+import 'rescued_breed_match.dart';
 import 'rescued_dog.dart';
 
 class AbandonmentApiException implements Exception {
@@ -84,6 +85,52 @@ class AbandonmentApiClient {
         if (uprCd != null && uprCd.isNotEmpty) 'upr_cd': uprCd,
         if (orgCd != null && orgCd.isNotEmpty) 'org_cd': orgCd,
       }, '구조동물'),
+    );
+  }
+
+  /// 최근 공고 중에서 추천 견종 이름과 맞는 보호동물만 남긴다.
+  Future<List<RescuedDog>> fetchDogsForBreed({
+    required String englishName,
+    int days = 45,
+    int rows = 80,
+    int limit = 6,
+    String? uprCd,
+    String? orgCd,
+  }) async {
+    return fetchDogsForBreeds(
+      englishNames: [englishName],
+      days: days,
+      rows: rows,
+      limit: limit,
+      uprCd: uprCd,
+      orgCd: orgCd,
+    );
+  }
+
+  /// 추천 견종 여러 마리에 맞는 공고. 집 근처면 시도·시군구 코드를 넣는다.
+  Future<List<RescuedDog>> fetchDogsForBreeds({
+    required List<String> englishNames,
+    int days = 60,
+    int rows = 100,
+    int limit = 24,
+    String? uprCd,
+    String? orgCd,
+    String sidoName = '',
+    String sigunguName = '',
+  }) async {
+    if (englishNames.isEmpty) return const [];
+    final dogs = await fetchRecentDogs(
+      days: days,
+      rows: rows,
+      uprCd: uprCd,
+      orgCd: orgCd,
+    );
+    return filterRescuedDogsForBreeds(
+      dogs,
+      englishNames,
+      limit: limit,
+      sidoName: sidoName,
+      sigunguName: sigunguName,
     );
   }
 
@@ -242,6 +289,29 @@ List<dynamic> dataGoKrRows(String body, String label) {
   };
 }
 
+/// 공공데이터 사진 URL. HTTP 다운로드 주소를 브라우저가 열 수 있는 HTTPS 파일로 바꾼다.
+String normalizeShelterPhotoUrl(String raw) {
+  final url = raw.trim();
+  if (url.isEmpty) return '';
+  final filesAt = url.indexOf('/files/shelter/');
+  if (filesAt >= 0) {
+    return 'https://www.animal.go.kr${url.substring(filesAt)}';
+  }
+  if (url.startsWith('http://')) {
+    return 'https://${url.substring('http://'.length)}';
+  }
+  return url;
+}
+
+/// popfile1이 비면 예전 popfile·보조 사진을 쓴다.
+String shelterPhotoFromRow(Map<String, dynamic> row) {
+  for (final key in ['popfile1', 'popfile', 'popfile2']) {
+    final value = _field(row, key);
+    if (value.isNotEmpty) return normalizeShelterPhotoUrl(value);
+  }
+  return '';
+}
+
 String _field(Map<String, dynamic> row, String key) {
   final value = row[key];
   if (value == null) return '';
@@ -270,7 +340,7 @@ List<RescuedDog> parseRescuedDogs(String body) {
           processState: _field(row, 'processState'),
           shelterName: _field(row, 'careNm'),
           shelterAddress: _field(row, 'careAddr'),
-          imageUrl: _field(row, 'popfile1'),
+          imageUrl: shelterPhotoFromRow(row),
           foundDate: _field(row, 'happenDt'),
           careRegNo: _field(row, 'careRegNo'),
           careTel: _field(row, 'careTel'),

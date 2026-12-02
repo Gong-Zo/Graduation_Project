@@ -1,7 +1,9 @@
 /// 60문항 자가점검 결과. 영역 점수를 보여 주고, 같은 점수로 견종을 추천한다.
 import 'package:flutter/material.dart';
 
+import '../data/abandonment_api_client.dart';
 import '../data/dogs_api_client.dart';
+import '../data/open_dog_registry_client.dart';
 import '../diagnosis/care_profile.dart';
 import '../diagnosis/guide/readiness_guide.dart';
 import '../diagnosis/readiness_result.dart';
@@ -20,6 +22,8 @@ class SurveyResultPage extends StatelessWidget {
     this.historySaveFuture,
     this.guest = false,
     this.dogsApi,
+    this.registry,
+    this.abandonmentApi,
   });
 
   final SurveyScore score;
@@ -28,6 +32,8 @@ class SurveyResultPage extends StatelessWidget {
   final Future<bool>? historySaveFuture;
   final bool guest;
   final DogsApiClient? dogsApi;
+  final OpenDogRegistryClient? registry;
+  final AbandonmentApiClient? abandonmentApi;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +78,8 @@ class SurveyResultPage extends StatelessWidget {
                       profile: profile,
                       guide: snapshot.data,
                       dogsApi: dogsApi,
+                      registry: registry,
+                      abandonmentApi: abandonmentApi,
                     ),
                     if (guideFuture != null) ...[
                       const SizedBox(height: 12),
@@ -98,12 +106,16 @@ class _ResultCard extends StatelessWidget {
     required this.profile,
     required this.guide,
     required this.dogsApi,
+    required this.registry,
+    required this.abandonmentApi,
   });
 
   final SurveyScore score;
   final CareProfile profile;
   final ReadinessGuide? guide;
   final DogsApiClient? dogsApi;
+  final OpenDogRegistryClient? registry;
+  final AbandonmentApiClient? abandonmentApi;
 
   @override
   Widget build(BuildContext context) {
@@ -225,6 +237,8 @@ class _ResultCard extends StatelessWidget {
                     profile: profile,
                     score: score,
                     dogsApi: dogsApi,
+                    registry: registry,
+                    abandonmentApi: abandonmentApi,
                   ),
                 ),
               ),

@@ -16,7 +16,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     _OnboardingSlide(
       title: '하루 장면으로\n함께할 생활을 그려 봐요',
       description:
-          '자가진단은 평일 저녁처럼 하루를 이야기로 보여 줍니다.\n고른 뒤에는 생각해 볼 점만 안내하고, 점수는 내지 않습니다.',
+          '자가진단은 평일 저녁처럼 하루를 이야기로 보여 줍니다.\n고른 뒤에는 안내와 견종 추천이 이어지고, 점수는 화면에 두지 않습니다.',
       icon: Icons.theater_comedy_outlined,
       background: Color(0xFFE3F2F9),
       accent: Color(0xFF6A9BB8),

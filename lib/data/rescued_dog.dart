@@ -1,4 +1,4 @@
-/// 공공데이터 유기동물 한 건. 화면에 아직 연결하지 않았다.
+/// 공공데이터 유기동물 한 건. 견종 상세와 입양 목록에서 사진을 보여 준다.
 class RescuedDog {
   const RescuedDog({
     required this.noticeNo,

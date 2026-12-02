@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 
 import '../auth/auth_scope.dart';
+import '../data/abandonment_api_client.dart';
 import '../data/dogs_api_client.dart';
+import '../data/open_dog_registry_client.dart';
 import '../diagnosis/guide/readiness_guide_service.dart';
 import '../diagnosis/survey/survey_engine.dart';
 import '../diagnosis/survey/survey_history_store.dart';
@@ -11,19 +13,23 @@ import 'shared/app_page_route.dart';
 import 'shared/home_action_button.dart';
 import 'survey_result_page.dart';
 
-/// 안내 → 생활/경제/책임 20문항씩 → 점수 없는 결과·견종 추천. 회원 홈에서만 연다.
+/// 안내 → 생활/경제/책임 20문항씩 → 점수·견종 추천. 회원 홈에서만 연다.
 class SurveyPage extends StatefulWidget {
   const SurveyPage({
     super.key,
     this.historyStore,
     this.guideService,
     this.dogsApi,
+    this.registry,
+    this.abandonmentApi,
   });
 
   /// 테스트에서 메모리 저장소를 넣는다. 없으면 기기 저장소를 쓴다.
   final SurveyHistoryStore? historyStore;
   final ReadinessGuideService? guideService;
   final DogsApiClient? dogsApi;
+  final OpenDogRegistryClient? registry;
+  final AbandonmentApiClient? abandonmentApi;
 
   @override
   State<SurveyPage> createState() => _SurveyPageState();
@@ -215,6 +221,8 @@ class _SurveyPageState extends State<SurveyPage> {
           historySaveFuture: historySaveFuture,
           guest: session?.isGuest == true,
           dogsApi: widget.dogsApi,
+          registry: widget.registry,
+          abandonmentApi: widget.abandonmentApi,
         ),
       ),
     );

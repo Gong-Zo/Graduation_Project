@@ -7,7 +7,9 @@ import 'package:flutter_application_1/auth/auth_models.dart';
 import 'package:flutter_application_1/auth/auth_scope.dart';
 import 'package:flutter_application_1/auth/auth_service.dart';
 import 'package:flutter_application_1/auth/auth_store.dart';
+import 'package:flutter_application_1/data/abandonment_api_client.dart';
 import 'package:flutter_application_1/data/dogs_api_client.dart';
+import 'package:flutter_application_1/data/open_dog_registry_client.dart';
 import 'package:flutter_application_1/diagnosis/guide/gemini_guide_client.dart';
 import 'package:flutter_application_1/diagnosis/guide/readiness_guide_service.dart';
 import 'package:flutter_application_1/diagnosis/survey/survey_history_store.dart';
@@ -132,6 +134,15 @@ void main() {
             client: GeminiGuideClient(apiKey: ''),
           ),
           dogsApi: dogsApi,
+          registry: OpenDogRegistryClient(
+            client: MockClient(
+              (_) async => http.Response(
+                jsonEncode({'status': 'success', 'data': []}),
+                200,
+              ),
+            ),
+          ),
+          abandonmentApi: AbandonmentApiClient(serviceKey: ''),
         ),
       ),
     );

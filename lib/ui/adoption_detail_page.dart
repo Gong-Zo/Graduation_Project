@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../data/rescued_dog.dart';
 import 'mypage/favorite_buttons.dart';
 import 'shared/home_action_button.dart';
+import 'shared/network_dog_photo.dart';
 
 class AdoptionDetailPage extends StatelessWidget {
   const AdoptionDetailPage({super.key, required this.dog});
@@ -23,35 +24,11 @@ class AdoptionDetailPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: dog.imageUrl.isEmpty
-                ? Container(
-                    height: 260,
-                    color: const Color(0xFFEAF5FB),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.pets,
-                      size: 56,
-                      color: Color(0xFF438FB8),
-                    ),
-                  )
-                : Image.network(
-                    dog.imageUrl,
-                    height: 260,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(
-                      height: 260,
-                      color: const Color(0xFFEAF5FB),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.pets,
-                        size: 56,
-                        color: Color(0xFF438FB8),
-                      ),
-                    ),
-                  ),
+          NetworkDogPhoto(
+            url: dog.imageUrl,
+            height: 260,
+            width: double.infinity,
+            borderRadius: 20,
           ),
           const SizedBox(height: 20),
           Text(

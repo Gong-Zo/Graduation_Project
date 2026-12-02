@@ -18,6 +18,20 @@ class DogBreed {
   final int grooming;
   final int trainability;
 
+  /// 사진 URL만 바꿀 때 쓴다. 특성 점수는 그대로 둔다.
+  DogBreed withImageLink(String url) {
+    if (url.isEmpty || url == imageLink) return this;
+    return DogBreed(
+      name: name,
+      imageLink: url,
+      energy: energy,
+      barking: barking,
+      shedding: shedding,
+      grooming: grooming,
+      trainability: trainability,
+    );
+  }
+
   factory DogBreed.fromJson(Map<String, dynamic> json) {
     return DogBreed(
       name: json['name'] as String? ?? '',

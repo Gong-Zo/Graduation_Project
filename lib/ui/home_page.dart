@@ -10,7 +10,7 @@ import 'mypage/mypage.dart';
 import 'preparation/preparation_page.dart';
 import 'shared/app_page_route.dart';
 
-/// 슬현 홈 UI. 자가진단은 장면만, 자가점검은 60문항 점수와 견종 추천.
+/// 슬현 홈 UI. 자가진단은 장면 피드백·견종 추천(점수 숨김), 점검은 60문항 점수.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -216,7 +216,7 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '진단은 장면, 점검은 견종 추천',
+                      '진단은 장면 피드백·견종, 점검은 점수',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: const Color(0xFF71899A),
                       ),

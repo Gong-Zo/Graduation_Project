@@ -2,7 +2,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/data/abandonment_api_client.dart';
 import 'package:flutter_application_1/data/dogs_api_client.dart';
+import 'package:flutter_application_1/data/open_dog_registry_client.dart';
 import 'package:flutter_application_1/diagnosis/guide/gemini_guide_client.dart';
 import 'package:flutter_application_1/diagnosis/guide/readiness_guide_service.dart';
 import 'package:flutter_application_1/ui/diagnosis_page.dart';
@@ -11,6 +13,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
+  final registry = OpenDogRegistryClient(
+    client: MockClient(
+      (_) async => http.Response(
+        jsonEncode({'status': 'success', 'data': []}),
+        200,
+      ),
+    ),
+  );
+  final abandonment = AbandonmentApiClient(serviceKey: '');
   final dogsApi = DogsApiClient(
     apiKey: 'test',
     client: MockClient((request) async {
@@ -41,6 +52,8 @@ void main() {
             client: GeminiGuideClient(apiKey: ''),
           ),
           dogsApi: dogsApi,
+          registry: registry,
+          abandonmentApi: abandonment,
         ),
       ),
     );
@@ -69,6 +82,8 @@ void main() {
             client: GeminiGuideClient(apiKey: ''),
           ),
           dogsApi: dogsApi,
+          registry: registry,
+          abandonmentApi: abandonment,
         ),
       ),
     );

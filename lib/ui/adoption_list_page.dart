@@ -6,6 +6,7 @@ import '../data/rescued_dog.dart';
 import 'adoption_detail_page.dart';
 import 'shared/app_page_route.dart';
 import 'shared/home_action_button.dart';
+import 'shared/network_dog_photo.dart';
 
 class AdoptionListPage extends StatefulWidget {
   const AdoptionListPage({super.key, this.api});
@@ -195,23 +196,10 @@ class _DogImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (url.isEmpty) return _imagePlaceholder(height);
-    return Image.network(
-      url,
+    return NetworkDogPhoto(
+      url: url,
       height: height,
       width: double.infinity,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _imagePlaceholder(height),
-    );
-  }
-
-  Widget _imagePlaceholder(double height) {
-    return Container(
-      height: height,
-      width: double.infinity,
-      color: const Color(0xFFEAF5FB),
-      alignment: Alignment.center,
-      child: const Icon(Icons.pets, size: 48, color: Color(0xFF438FB8)),
     );
   }
 }

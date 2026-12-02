@@ -2,7 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/abandonment_api_client.dart';
 import '../data/dogs_api_client.dart';
+import '../data/open_dog_registry_client.dart';
 import '../diagnosis/care_profile.dart';
 import '../diagnosis/guide/readiness_guide.dart';
 import '../diagnosis/guide/readiness_guide_service.dart';
@@ -17,11 +19,15 @@ class DiagnosisPage extends StatefulWidget {
     super.key,
     this.guideService,
     this.dogsApi,
+    this.registry,
+    this.abandonmentApi,
     this.initialSection = 0,
   });
 
   final ReadinessGuideService? guideService;
   final DogsApiClient? dogsApi;
+  final OpenDogRegistryClient? registry;
+  final AbandonmentApiClient? abandonmentApi;
   final int initialSection;
 
   @override
@@ -352,6 +358,8 @@ class _DiagnosisPageState extends State<DiagnosisPage> {
             loadingGuide: _loadingGuide,
             profile: _profile!,
             dogsApi: widget.dogsApi,
+            registry: widget.registry,
+            abandonmentApi: widget.abandonmentApi,
           ),
         ],
       ],
@@ -578,6 +586,8 @@ class _ResultView extends StatelessWidget {
     required this.loadingGuide,
     required this.profile,
     required this.dogsApi,
+    required this.registry,
+    required this.abandonmentApi,
   });
 
   final ReadinessResult result;
@@ -585,6 +595,8 @@ class _ResultView extends StatelessWidget {
   final bool loadingGuide;
   final CareProfile profile;
   final DogsApiClient? dogsApi;
+  final OpenDogRegistryClient? registry;
+  final AbandonmentApiClient? abandonmentApi;
 
   @override
   Widget build(BuildContext context) {
@@ -726,6 +738,8 @@ class _ResultView extends StatelessWidget {
           ),
           profile: profile,
           dogsApi: dogsApi,
+          registry: registry,
+          abandonmentApi: abandonmentApi,
         ),
       ],
     );

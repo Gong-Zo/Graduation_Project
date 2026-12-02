@@ -2,7 +2,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/data/abandonment_api_client.dart';
 import 'package:flutter_application_1/data/dogs_api_client.dart';
+import 'package:flutter_application_1/data/open_dog_registry_client.dart';
 import 'package:flutter_application_1/diagnosis/care_profile.dart';
 import 'package:flutter_application_1/ui/linked_data_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +60,15 @@ void main() {
                   allergy: AllergyLevel.none,
                 ),
                 dogsApi: api,
+                registry: OpenDogRegistryClient(
+                  client: MockClient(
+                    (_) async => http.Response(
+                      jsonEncode({'status': 'success', 'data': []}),
+                      200,
+                    ),
+                  ),
+                ),
+                abandonmentApi: AbandonmentApiClient(serviceKey: ''),
                 openUrl: (_) async => false,
               ),
             ],
@@ -71,5 +82,6 @@ void main() {
     expect(find.textContaining('Broholmer'), findsNothing);
     expect(find.textContaining('Neapolitan'), findsNothing);
     expect(find.textContaining('국내에서 흔히 키우는 견종만'), findsOneWidget);
+    expect(find.byKey(const Key('nearbyRescuedDogsButton')), findsOneWidget);
   });
 }
