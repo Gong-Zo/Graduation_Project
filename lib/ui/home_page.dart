@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../auth/auth_models.dart';
 import '../auth/auth_scope.dart';
+import 'adoption_list_page.dart';
 import 'adoption/adoption_info_page.dart';
 import 'diagnosis/diagnosis_intro_page.dart';
 import 'diagnosis/survey_intro_page.dart';
@@ -53,17 +54,15 @@ class HomePage extends StatelessWidget {
     }
   }
 
-  /// 하단 탭. 자가점검·7일·마이페이지는 회원만, 입양 정보는 비회원도 연다.
+  /// 하단 탭. 7일·마이페이지는 회원만, 보호동물·입양 정보는 비회원도 연다.
   Future<void> _openTab(BuildContext context, int index) async {
     switch (index) {
       case 0:
         return;
       case 1:
-        await _openMemberFeature(
+        await Navigator.of(
           context,
-          feature: AppFeature.selfCheck,
-          page: const DiagnosisIntroPage(),
-        );
+        ).push(appPageRoute<void>(builder: (_) => const AdoptionListPage()));
       case 2:
         await _openMemberFeature(
           context,
@@ -366,8 +365,8 @@ class HomePage extends StatelessWidget {
             label: '홈',
           ),
           NavigationDestination(
-            icon: Icon(Icons.fact_check_outlined),
-            label: '자가진단',
+            icon: Icon(Icons.pets_outlined),
+            label: '보호동물 만나기',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),

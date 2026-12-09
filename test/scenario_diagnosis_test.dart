@@ -14,6 +14,7 @@ const _twoScenes = [
     title: '피곤한 하루의 끝',
     story: '산책을 기다리는 반려견이 있습니다.',
     prompt: '이 장면에서 가장 가까운 쪽은 어느 쪽인가요?',
+    section: '경제',
     choices: [
       ScenarioChoice(
         id: 'second_a',
@@ -39,6 +40,16 @@ void main() {
     expect(find.text('화요일 저녁, 빈 집'), findsOneWidget);
     expect(find.textContaining('점수를 매기지 않습니다'), findsOneWidget);
     expect(find.textContaining('입양 허가나 거부'), findsNothing);
+    expect(find.text('생활'), findsOneWidget);
+    expect(find.text('경제'), findsOneWidget);
+    expect(find.text('돌봄 책임'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('homeActionButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('저장하지 않고 나가겠습니까?'), findsOneWidget);
+    await tester.tap(find.text('아니요'));
+    await tester.pumpAndSettle();
+    expect(find.text('화요일 저녁, 빈 집'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('scenarioChoice_workday_long')));
     await tester.pumpAndSettle();
@@ -65,7 +76,12 @@ void main() {
     );
 
     expect(find.text('장면 1 / 2'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.byKey(const Key('scenarioNextButton'))).onPressed, isNull);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('scenarioNextButton')))
+          .onPressed,
+      isNull,
+    );
 
     await tester.tap(find.byKey(const Key('scenarioChoice_workday_long')));
     await tester.pumpAndSettle();
@@ -74,6 +90,10 @@ void main() {
 
     expect(find.text('피곤한 하루의 끝'), findsOneWidget);
     expect(find.text('장면 2 / 2'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('경제')).style?.fontWeight,
+      FontWeight.bold,
+    );
     expect(find.text('진단 마치기'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('scenarioChoice_second_a')));

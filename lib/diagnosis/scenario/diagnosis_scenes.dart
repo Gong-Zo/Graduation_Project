@@ -7,15 +7,16 @@ final List<DiagnosisScene> diagnosisScenes = [
   weekdayEmptyHomeScene,
   for (final section in scenarioSections)
     for (final question in section.questions)
-      if (question.id != 'life_05') _fromQuestion(question),
+      if (question.id != 'life_05') _fromQuestion(question, section.title),
 ];
 
-DiagnosisScene _fromQuestion(ScenarioQuestion question) {
+DiagnosisScene _fromQuestion(ScenarioQuestion question, String section) {
   return DiagnosisScene(
     id: question.id,
     title: question.title,
     story: question.prompt,
     prompt: '이 장면에서 가장 가까운 쪽은 어느 쪽인가요?',
+    section: section,
     choices: [
       for (var i = 0; i < question.options.length; i++)
         ScenarioChoice(
